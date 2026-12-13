@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home</title>
+<meta name="theme-color" content="#f2f2f7" id="themeColor">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home">
+<meta name="apple-mobile-web-app-status-bar-style" content="default" id="statusBar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#f2f2f7;--card:#ffffff;--border:#d1d1d6;--text:#000000;--muted:#5a5a5f;--accent:#0066d6;
+  --ibg:#ff9f0a;--ifg:#2a1700;--seg:#e5e5ea;--segon:#ffffff;--segontx:#000000;--radius:22px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+}
+[data-theme="apple"][data-mode="koyu"]{--bg:#000000;--card:#1c1c1e;--border:#38383a;--text:#ffffff;--muted:#aeaeb2;--accent:#0a84ff;--seg:#1c1c1e;--segon:#636366;--segontx:#ffffff}
+[data-theme="gece"]{--radius:16px;--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-theme="gece"][data-mode="koyu"]{--bg:#0e1014;--card:#171a20;--border:#232831;--text:#eef1f5;--muted:#9ca6b4;--accent:#4fd1b0;--ibg:rgba(79,209,176,0.14);--ifg:#4fd1b0;--seg:#2c323c;--segon:#4fd1b0;--segontx:#06231c}
+[data-theme="gece"][data-mode="acik"]{--bg:#f2f5f7;--card:#ffffff;--border:#e0e6ea;--text:#14202a;--muted:#5a6772;--accent:#0b7a63;--ibg:#dcf3ec;--ifg:#0b6b58;--seg:#c7d0d6;--segon:#0b7a63;--segontx:#ffffff}
+[data-theme="aydinlik"]{--radius:20px;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-theme="aydinlik"][data-mode="acik"]{--bg:#f3efe8;--card:#ffffff;--border:#e7e1d6;--text:#1d1b17;--muted:#6b655a;--accent:#2f5fe0;--ibg:#e6edff;--ifg:#2f5fe0;--seg:#cfc8ba;--segon:#2f5fe0;--segontx:#ffffff}
+[data-theme="aydinlik"][data-mode="koyu"]{--bg:#15130f;--card:#1f1c16;--border:#2d2920;--text:#f4efe6;--muted:#a89f8f;--accent:#8fb0ff;--ibg:rgba(143,176,255,0.16);--ifg:#9db9ff;--seg:#3a352b;--segon:#3a66e8;--segontx:#ffffff}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{min-height:100vh;min-height:100dvh}
+button{font-family:inherit;color:inherit}
+h1,h2,p{margin:0}
+.wrap{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.top h1{font-size:34px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+.date{font-size:13px;color:var(--muted);margin-top:4px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+[data-theme="apple"] .iconbtn{border:0}
+.iconbtn svg{stroke:var(--text)}
+.sec{margin-top:26px}
+.sec h2{font-size:22px;font-weight:700;letter-spacing:-0.01em;margin-bottom:12px}
+[data-theme="gece"] .sec h2,[data-theme="aydinlik"] .sec h2{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0.04em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:112px;padding:12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);text-align:left;cursor:pointer;width:100%}
+[data-theme="apple"] .tile{border:0}
+[data-theme="apple"][data-mode="acik"] .tile{box-shadow:0 1px 2px rgba(0,0,0,0.06)}
+.tile:active{transform:scale(0.97)}
+.ico{width:36px;height:36px;border-radius:50%;background:var(--ibg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico svg{stroke:var(--ifg)}
+[data-theme="gece"] .ico{border-radius:12px;width:40px;height:40px}
+[data-theme="gece"] .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:68px}
+.tn{font-size:15px;font-weight:600}
+.ts{font-size:12px;color:var(--muted);margin-top:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.note{margin-top:26px;font-size:13px;line-height:1.5;color:var(--muted)}
+/* ayarlar */
+#settings{display:none}
+body.in-settings #home{display:none}
+body.in-settings #settings{display:block}
+.back{display:flex;align-items:center;gap:2px;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-size:17px;cursor:pointer}
+.back svg{stroke:var(--accent)}
+.lab{font-size:13px;color:var(--muted);letter-spacing:0.02em;margin:26px 0 10px 4px;text-transform:uppercase}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tc{display:block;padding:8px;border-radius:16px;background:var(--card);border:2px solid transparent;text-align:left;cursor:pointer;width:100%}
+.tc[aria-pressed="true"]{border-color:var(--accent)}
+.pv{height:56px;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px}
+.pv i{display:block;height:12px;border-radius:4px}
+.pv div{display:flex;gap:5px}
+.pv div i:first-child{flex-grow:1}
+.pv div i:last-child{width:12px;border-radius:50%}
+.tcn{font-size:13px;font-weight:600;margin-top:8px}
+.tcs{font-size:12px;color:var(--muted)}
+.tc[aria-pressed="true"] .tcs{color:var(--accent)}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--seg);margin-top:10px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;font-size:15px;font-weight:600;cursor:pointer;color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--segon);color:var(--segontx)}
+.group{border-radius:16px;background:var(--card);overflow:hidden;border:1px solid var(--border)}
+[data-theme="apple"] .group{border:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;min-height:56px;border:0;border-top:1px solid var(--border);background:none;text-align:left;cursor:pointer}
+.row:first-child{border-top:0}
+.row .rn{font-size:16px}
+.row .rs{font-size:13px;color:var(--muted);margin-top:1px}
+.row .rs.ok{color:var(--accent)}
+.row .grow{flex-grow:1;min-width:0}
+.row .grow *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{stroke:var(--muted);flex-shrink:0}
+/* sheet */
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;z-index:20}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
+body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
+#sheet h2{font-size:22px;font-weight:700;margin-bottom:6px}
+#sheet p{font-size:14px;line-height:1.5;color:var(--muted)}
+#sheet label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px 2px}
+#sheet input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-size:17px}
+#sheet details{margin-top:14px;font-size:14px;line-height:1.55;color:var(--muted)}
+#sheet summary{min-height:44px;display:flex;align-items:center;color:var(--accent);cursor:pointer}
+#sheet ol{margin:0;padding-left:20px}
+.btns{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:16px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--segon);color:var(--segontx);border-color:transparent}
+[data-theme="apple"] .btn.pri{background:var(--accent);color:#ffffff}
+.link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:15px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:448px;margin:0 auto;z-index:30;display:none;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--text);color:var(--bg);font-size:14px}
+#toast.show{display:flex}
+#toast button{margin-left:auto;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline}
+/* açılış */
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease}
+#splash.out{opacity:0;pointer-events:none}
+.logo{position:relative;width:96px;height:96px;margin-bottom:20px}
+.logo .ring{position:absolute;inset:0;border-radius:24px;border:1.5px solid var(--accent);opacity:.5;animation:ring 2.2s ease-out infinite}
+.logo .face{position:absolute;inset:0;border-radius:24px;background:var(--accentfill,#ff9f0a);display:flex;align-items:center;justify-content:center}
+[data-theme="gece"] .logo .face{background:var(--ibg);border:1px solid var(--accent)}
+[data-theme="aydinlik"] .logo .face{background:var(--segon);border-radius:48px}
+[data-theme="aydinlik"] .logo .ring{border-radius:48px}
+.logo svg{stroke:#2a1700}
+[data-theme="gece"] .logo svg{stroke:var(--accent)}
+[data-theme="aydinlik"] .logo svg{stroke:#ffffff}
+[data-theme="apple"] .logo .ring{border-color:#ff9f0a}
+.sname{font-size:36px;font-weight:700;letter-spacing:-0.02em;animation:rise .8s ease-out both}
+.bar{width:220px;height:4px;border-radius:2px;background:var(--seg);overflow:hidden;margin-top:84px}
+.bar i{display:block;height:100%;width:100%;background:var(--segon);transform-origin:left center;transform:scaleX(0);animation:fill 1.5s cubic-bezier(.5,0,.2,1) forwards}
+[data-theme="apple"] .bar i{background:#ff9f0a}
+.sstat{font-size:13px;color:var(--muted);margin-top:16px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes fill{to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes ring{0%{transform:scale(.92);opacity:.55}100%{transform:scale(1.55);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bar i{animation-duration:.3s}.logo .ring,.sstat,.sname{animation:none}.tile:active{transform:none}}
+</style>
+</head>
+<body data-theme="apple" data-mode="acik">
+
+<div id="splash" role="status" aria-label="Yükleniyor">
+  <div class="logo"><div class="ring"></div><div class="face"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></div></div>
+  <div class="sname">Home</div>
+  <div class="bar"><i></i></div>
+  <div class="sstat">Yükleniyor…</div>
+</div>
+
+<div class="wrap">
+  <main id="home">
+    <div class="top">
+      <div><h1>Home</h1><div class="date" id="date"></div></div>
+      <button class="iconbtn" id="openSettings" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </div>
+    <div id="sections"></div>
+    <p class="note">Bir ürüne ilk dokunuşta, açılacak uygulamayı bağlamanız istenir. Bağlantılar bu cihazda saklanır.</p>
+  </main>
+
+  <section id="settings" aria-label="Ayarlar">
+    <button class="back" id="backHome"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</button>
+    <h1 style="font-size:34px;font-weight:700;letter-spacing:-0.02em">Ayarlar</h1>
+    <div class="lab">Görünüm</div>
+    <div class="themes" id="themes"></div>
+    <div class="seg" role="group" aria-label="Açık veya koyu mod">
+      <button id="modeAcik" data-mode="acik">Açık</button>
+      <button id="modeKoyu" data-mode="koyu">Koyu</button>
+    </div>
+    <div class="lab">Ürün bağlantıları</div>
+    <div class="group" id="prodList"></div>
+  </section>
+</div>
+
+<div id="sheetBg"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <h2 id="shTitle"></h2>
+  <p>Dokunduğunuzda açılacak uygulamayı seçin.</p>
+  <div class="seg" role="group" aria-label="Bağlantı türü">
+    <button id="tpShortcut" data-type="shortcut">Kısayol</button>
+    <button id="tpUrl" data-type="url">Bağlantı</button>
+  </div>
+  <label for="shInput" id="shLabel"></label>
+  <input id="shInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <details id="shHelp">
+    <summary>Kısayol nasıl oluşturulur?</summary>
+    <ol>
+      <li>iPhone'daki <b>Kısayollar</b> uygulamasını açın, <b>+</b> ile yeni kısayol oluşturun.</li>
+      <li><b>Uygulamayı Aç</b> eylemini ekleyin ve ilgili uygulamayı seçin.</li>
+      <li>Kısayola bir ad verin (örn. <i>Home Dreame</i>) ve aynı adı buraya yazın.</li>
+    </ol>
+    <p style="margin-top:8px">Kısayol açılırken Kısayollar uygulaması bir an görünebilir. Uygulamanın kendi bağlantısını biliyorsanız "Bağlantı" sekmesini kullanın (örn. <i>uygulama://</i>).</p>
+  </details>
+  <div id="shStore"></div>
+  <div class="btns">
+    <button class="btn" id="shTest">Test et</button>
+    <button class="btn pri" id="shSave">Kaydet</button>
+  </div>
+  <div class="btns" style="margin-top:6px">
+    <button class="btn" id="shReset" style="display:none">Sıfırla</button>
+    <button class="btn" id="shClose">Kapat</button>
+  </div>
+</div>
+
+<div id="toast" role="status"><span id="toastTx"></span><button id="toastBtn" style="display:none"></button></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'home.v1';
+  var ICONS = {
+    klima:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+    bosch:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/>',
+    robot:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2"/>',
+    dikey:'<path d="M10 3l2 13"/><path d="M7 20h9l-1.5-4h-6z"/>',
+    nem:'<path d="M12 3c3.5 4.5 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-5.5 6-10z"/>',
+    cam:'<rect x="3" y="7" width="18" height="12" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 7l1-2h6l1 2"/>',
+    coffee:'<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v2M12 3v2"/>',
+    game:'<rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M8 11v3M6.5 12.5h3M16 12h.01M18 13.5h.01"/>',
+    tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    head:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',
+    wifi:'<path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/><path d="M12 19h.01"/>'
+  };
+  var PRODUCTS = [
+    {id:'klima', g:'ev', name:'Klima', sub:'Homewizz', icon:'klima', hint:'Home Homewizz'},
+    {id:'bosch', g:'ev', name:'Bulaşık makinesi', sub:'Home Connect', icon:'bosch', hint:'Home Bosch', store:'https://apps.apple.com/app/id901397789'},
+    {id:'dreame', g:'ev', name:'Robot süpürge', sub:'Dreame', icon:'robot', hint:'Home Dreame', store:'https://apps.apple.com/app/id1564419343'},
+    {id:'roborock', g:'ev', name:'Dikey süpürge', sub:'Roborock', icon:'dikey', hint:'Home Roborock', store:'https://apps.apple.com/app/id1462875428'},
+    {id:'nem', g:'ev', name:'Nemlendirici', sub:'Xiaomi', icon:'nem', hint:'Home Xiaomi'},
+    {id:'kamera', g:'ev', name:'Bebek kamerası', sub:'Xenon Smart', icon:'cam', hint:'Home Kamera'},
+    {id:'nespresso', g:'ev', name:'Nespresso', sub:'Nespresso', icon:'coffee', hint:'Home Nespresso'},
+    {id:'extender', g:'ev', name:'Wifi extender', sub:'Mercusys', icon:'wifi', hint:'Home Mercusys'},
+    {id:'ps5', g:'eglence', name:'PS5', sub:'PlayStation', icon:'game', hint:'Home PlayStation', store:'https://apps.apple.com/app/id410896080'},
+    {id:'tv', g:'eglence', name:'Kablo TV', sub:'Türksat', icon:'tv', hint:'Home Kablo TV'},
+    {id:'qcy', g:'eglence', name:'QCY kulaklık', sub:'QCY', icon:'head', hint:'Home QCY'},
+    {id:'sony', g:'eglence', name:'Sound Connect', sub:'Sony', icon:'head', hint:'Home Sony'},
+    {id:'razer', g:'eglence', name:'Razer kulaklık', sub:'Razer', icon:'head', hint:'Home Razer'}
+  ];
+  var GROUPS = [{id:'ev', name:'Ev'}, {id:'eglence', name:'Eğlence ve ses'}];
+  var THEMES = [{id:'apple', name:'Apple Home'}, {id:'gece', name:'Gece'}, {id:'aydinlik', name:'Aydınlık'}];
+  var PREV = {
+    acik:{apple:['#f2f2f7','#ffffff','#ff9f0a'], gece:['#f2f5f7','#ffffff','#0b7a63'], aydinlik:['#f3efe8','#ffffff','#2f5fe0']},
+    koyu:{apple:['#000000','#2c2c2e','#ff9f0a'], gece:['#0e1014','#26303a','#4fd1b0'], aydinlik:['#15130f','#2d2920','#3a66e8']}
+  };
+  var BGS = {
+    apple:{acik:'#f2f2f7',koyu:'#000000'}, gece:{acik:'#f2f5f7',koyu:'#0e1014'}, aydinlik:{acik:'#f3efe8',koyu:'#15130f'}
+  };
+
+  function load(){
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { s = {}; }
+    if (!s.theme || !BGS[s.theme]) s.theme = 'apple';
+    if (s.mode !== 'acik' && s.mode !== 'koyu') {
+      s.mode = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'koyu' : 'acik';
+    }
+    if (!s.links || typeof s.links !== 'object') s.links = {};
+    return s;
+  }
+  var state = load();
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function $(id){ return document.getElementById(id); }
+  function svg(icon, size){
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[icon]+'</svg>';
+  }
+  function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  function applyTheme(){
+    document.body.setAttribute('data-theme', state.theme);
+    document.body.setAttribute('data-mode', state.mode);
+    var bg = BGS[state.theme][state.mode];
+    $('themeColor').setAttribute('content', bg);
+    $('statusBar').setAttribute('content', state.mode === 'koyu' ? 'black-translucent' : 'default');
+    $('modeAcik').setAttribute('aria-pressed', state.mode === 'acik' ? 'true' : 'false');
+    $('modeKoyu').setAttribute('aria-pressed', state.mode === 'koyu' ? 'true' : 'false');
+    renderThemes();
+  }
+
+  function renderHome(){
+    var root = $('sections');
+    root.innerHTML = '';
+    GROUPS.forEach(function(g){
+      var sec = el('section', 'sec');
+      sec.appendChild(el('h2', '', g.name));
+      var grid = el('div', 'grid');
+      PRODUCTS.filter(function(p){ return p.g === g.id; }).forEach(function(p){
+        var b = el('button', 'tile');
+        b.type = 'button';
+        b.setAttribute('data-id', p.id);
+        b.innerHTML = '<span class="ico">'+svg(p.icon, 20)+'</span><span><div class="tn"></div><div class="ts"></div></span>';
+        b.querySelector('.tn').textContent = p.name;
+        b.querySelector('.ts').textContent = p.sub;
+        b.addEventListener('click', function(){ onTile(p); });
+        grid.appendChild(b);
+      });
+      sec.appendChild(grid);
+      root.appendChild(sec);
+    });
+  }
+
+  function renderThemes(){
+    var box = $('themes');
+    box.innerHTML = '';
+    THEMES.forEach(function(t){
+      var c = PREV[state.mode][t.id];
+      var b = el('button', 'tc');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', t.id === state.theme ? 'true' : 'false');
+      b.setAttribute('aria-label', t.name + ' teması');
+      b.innerHTML = '<div class="pv" style="background:'+c[0]+'"><i style="background:'+c[1]+'"></i><div><i style="background:'+c[1]+'"></i><i style="background:'+c[2]+'"></i></div></div><div class="tcn">'+t.name+'</div><div class="tcs">'+(t.id === state.theme ? 'Seçili' : 'Seç')+'</div>';
+      b.addEventListener('click', function(){ state.theme = t.id; save(); applyTheme(); });
+      box.appendChild(b);
+    });
+  }
+
+  function cfgText(p){
+    var c = state.links[p.id];
+    if (!c || !c.value) return {t:'Bağlantı ayarlanmadı', ok:false};
+    return {t:(c.type === 'shortcut' ? 'Kısayol: ' : 'Bağlantı: ') + c.value, ok:true};
+  }
+  function renderList(){
+    var box = $('prodList');
+    box.innerHTML = '';
+    PRODUCTS.forEach(function(p){
+      var s = cfgText(p);
+      var r = el('button', 'row');
+      r.type = 'button';
+      r.innerHTML = '<span class="grow"><div class="rn"></div><div class="rs'+(s.ok ? ' ok' : '')+'"></div></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+      r.querySelector('.rn').textContent = p.name + ' · ' + p.sub;
+      r.querySelector('.rs').textContent = s.t;
+      r.addEventListener('click', function(){ openSheet(p.id); });
+      box.appendChild(r);
+    });
+  }
+
+  /* ---- açma ---- */
+  function isSafe(u){
+    return /^[a-z][a-z0-9+.\-]*:/i.test(u) && !/^(javascript|data|vbscript|file|blob|about):/i.test(u);
+  }
+  function toUrl(cfg){
+    var v = (cfg.value || '').trim();
+    if (!v) return '';
+    return cfg.type === 'shortcut' ? 'shortcuts://run-shortcut?name=' + encodeURIComponent(v) : v;
+  }
+  function launch(cfg, p){
+    var url = toUrl(cfg);
+    if (!url || !isSafe(url)) { toast('Geçerli bir bağlantı girin.'); return; }
+    var left = false;
+    function onVis(){ if (document.hidden) left = true; }
+    document.addEventListener('visibilitychange', onVis);
+    setTimeout(function(){
+      document.removeEventListener('visibilitychange', onVis);
+      if (!left && !document.hidden) toast('Uygulama açılmadı. Bağlantıyı kontrol edin.', 'Düzenle', function(){ openSheet(p.id); });
+    }, 1800);
+    window.location.href = url;
+  }
+  function onTile(p){
+    var c = state.links[p.id];
+    if (c && c.value) launch(c, p); else openSheet(p.id);
+  }
+
+  /* ---- sheet ---- */
+  var cur = null, curType = 'shortcut', lastFocus = null;
+  function setType(t){
+    curType = t;
+    $('tpShortcut').setAttribute('aria-pressed', t === 'shortcut' ? 'true' : 'false');
+    $('tpUrl').setAttribute('aria-pressed', t === 'url' ? 'true' : 'false');
+    $('shLabel').textContent = t === 'shortcut' ? 'Kısayol adı' : 'Uygulama bağlantısı';
+    $('shInput').placeholder = t === 'shortcut' ? (cur ? cur.hint : 'Home Dreame') : 'uygulama://';
+    $('shHelp').style.display = '';
+  }
+  function openSheet(id){
+    cur = PRODUCTS.filter(function(p){ return p.id === id; })[0];
+    if (!cur) return;
+    lastFocus = document.activeElement;
+    var c = state.links[id];
+    $('shTitle').textContent = cur.name + ' · ' + cur.sub;
+    setType(c ? c.type : 'shortcut');
+    $('shInput').value = c ? c.value : '';
+    $('shReset').style.display = c ? '' : 'none';
+    var st = $('shStore');
+    st.innerHTML = '';
+    if (cur.store) {
+      var a = el('a', 'link', 'App Store sayfasını aç');
+      a.href = cur.store;
+      st.appendChild(a);
+    }
+    document.body.classList.add('sheet-open');
+    setTimeout(function(){ $('shInput').focus(); }, 50);
+  }
+  function closeSheet(){
+    document.body.classList.remove('sheet-open');
+    cur = null;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function sheetCfg(){ return {type:curType, value:$('shInput').value.trim()}; }
+
+  /* ---- toast ---- */
+  var tt = null;
+  function toast(msg, act, fn){
+    $('toastTx').textContent = msg;
+    var b = $('toastBtn');
+    if (act) { b.style.display = ''; b.textContent = act; b.onclick = function(){ hideToast(); fn(); }; }
+    else { b.style.display = 'none'; b.onclick = null; }
+    $('toast').classList.add('show');
+    clearTimeout(tt);
+    tt = setTimeout(hideToast, 5000);
+  }
+  function hideToast(){ $('toast').classList.remove('show'); }
+
+  /* ---- olaylar ---- */
+  $('openSettings').addEventListener('click', function(){ renderList(); document.body.classList.add('in-settings'); window.scrollTo(0, 0); });
+  $('backHome').addEventListener('click', function(){ document.body.classList.remove('in-settings'); window.scrollTo(0, 0); });
+  $('modeAcik').addEventListener('click', function(){ state.mode = 'acik'; save(); applyTheme(); });
+  $('modeKoyu').addEventListener('click', function(){ state.mode = 'koyu'; save(); applyTheme(); });
+  $('tpShortcut').addEventListener('click', function(){ setType('shortcut'); });
+  $('tpUrl').addEventListener('click', function(){ setType('url'); });
+  $('shClose').addEventListener('click', closeSheet);
+  $('sheetBg').addEventListener('click', closeSheet);
+  $('shTest').addEventListener('click', function(){ if (cur) launch(sheetCfg(), cur); });
+  $('shSave').addEventListener('click', function(){
+    var c = sheetCfg();
+    if (!c.value) { toast('Önce bir ad veya bağlantı girin.'); return; }
+    var url = toUrl(c);
+    if (!isSafe(url)) { toast('Geçerli bir bağlantı girin.'); return; }
+    state.links[cur.id] = c;
+    save(); renderList(); closeSheet();
+    toast('Kaydedildi.');
+  });
+  $('shReset').addEventListener('click', function(){
+    delete state.links[cur.id];
+    save(); renderList(); closeSheet();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeSheet();
+  });
+
+  /* ---- başlat ---- */
+  try {
+    $('date').textContent = new Date().toLocaleDateString('tr-TR', {weekday:'long', day:'numeric', month:'long'});
+  } catch (e) {}
+  renderHome();
+  applyTheme();
+
+  var sp = $('splash');
+  var seen = false;
+  try { seen = sessionStorage.getItem('home.splash') === '1'; sessionStorage.setItem('home.splash', '1'); } catch (e) {}
+  if (seen) { sp.parentNode.removeChild(sp); }
+  else {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){ sp.classList.add('out'); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400); }, reduce ? 500 : 1700);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
