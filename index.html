@@ -91,10 +91,12 @@ h1,h2,p{margin:0}
 @keyframes cpop{0%,70%,100%{transform:scale(1)}82%{transform:scale(1.16)}}
 .cev .ol,.kri .ol{background:var(--bg);border-radius:6px;padding:1px 4px;width:max-content;max-width:100%;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
 .kri .oi{width:72px!important}
+.kri .oc{background:linear-gradient(var(--gcbg),var(--gcbg)),var(--card)}
 .kri{position:absolute;left:0;top:0;transform-origin:0 0}
 .kri .rl{font-size:11px;fill:var(--muted);font-family:inherit}
 .kr.nolab .ol,.kr.nolab .rl{display:none}
-.krt{position:absolute;right:6px;bottom:6px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--onaccent);font:700 15px/1 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center}
+.kr{margin-bottom:58px}
+.krt{position:absolute;right:2px;bottom:-54px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--onaccent);font:700 15px/1 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center}
 .krt[aria-pressed="true"] span{text-decoration:line-through}
 @media (prefers-reduced-motion:reduce){.cl path{animation:none}.cl circle.cdot{display:none}.chub i{animation:none}.cev .oc,.kri .oc{animation:none}}
 /* renk cubugu */
@@ -844,16 +846,15 @@ html.sp-dark .stx span{animation-name:stlk}
   }
 
   var KR_ROOMS = [
-    {id:'bebek', n:'Bebek odası', side:-1},
     {id:'yatak', n:'Yatak odası', side:-1},
+    {id:'banyo', n:'Banyo', side:-1},
     {id:'salon', n:'Salon', side:-1},
-    {id:'mutfak', n:'Mutfak', side:1},
-    {id:'banyo', n:'Banyo', side:1},
-    {id:'calisma', n:'Çalışma', side:1},
-    {id:'balkon', n:'Balkon', side:1}
+    {id:'misafir', n:'Misafir yatak odası', side:1},
+    {id:'kiyafet', n:'Kıyafet odası', side:1},
+    {id:'mutfak', n:'Mutfak', side:1}
   ];
-  var KR_MAP = {kamera:'bebek', nem:'bebek', klima:'yatak', qcy:'yatak', tv:'salon', ps5:'salon', sony:'salon', razer:'salon', bosch:'mutfak', nespresso:'mutfak', extender:'calisma', dreame:'calisma', roborock:'balkon'};
-  var KR_FALL = ['salon','mutfak','calisma','yatak','bebek','balkon','banyo'];
+  var KR_MAP = {kamera:'yatak', nem:'yatak', klima:'yatak', qcy:'misafir', sony:'misafir', razer:'misafir', roborock:'misafir', extender:'banyo', dreame:'salon', tv:'salon', ps5:'salon', bosch:'mutfak', nespresso:'mutfak'};
+  var KR_FALL = ['kiyafet','salon','mutfak','misafir','yatak','banyo'];
   function renderKroki(root){
     var items = ordered(), w = vwidth(), lists = {}, rest = [], C0 = 190;
     var PITCH = 56, TITLE = 26, NODE = 76, PAD = 8;
@@ -895,7 +896,7 @@ html.sp-dark .stx span{animation-name:stlk}
         var near = (k % 2 === 1) === (r.side < 0);
         var x = r.side < 0 ? (near ? r.x0 + 110 : r.x0 + 38) : (near ? r.x0 + 40 : r.x0 + 112);
         place.push({p: p, x: x, y: y});
-        paths.push(pathStr([C, [C0, y], [x, y]]));
+        paths.push(pathStr([C, [C0, y], [x + (x > C0 ? -26 : 26), y]]));
         doors += '<rect x="' + ((r.side < 0 ? 170 : 210) - 3) + '" y="' + (y - 12) + '" width="6" height="24" style="fill:var(--card)"/>';
       });
     });
