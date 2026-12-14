@@ -55,7 +55,7 @@ h1,h2,p{margin:0}
 .rcard .rc-i svg{stroke:var(--ifg)}
 .rcard .rn{font-size:14px;font-weight:600;line-height:1.2}
 .rcard .rs{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* el feneri ve agac */
+/* agac ve ortak */
 .orbit{position:relative;width:100%;margin-top:10px}
 .oi{position:absolute;width:76px;transform:translate(-50%,-23px);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;text-align:center;z-index:2}
 .oi.wide{width:96px}
@@ -65,10 +65,6 @@ h1,h2,p{margin:0}
 .oi[data-gc] .oc{background:var(--gcbg);border-color:var(--gc)}
 .oi[data-gc] .oc svg{stroke:var(--gcfg)}
 .ol{font-size:11px;line-height:1.2;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
-.beam{position:absolute;left:0;right:0;top:0;background:linear-gradient(to top,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 3%,transparent))}
-.torch{position:absolute;left:50%;transform:translateX(-50%);width:96px;height:92px;bottom:0}
-.torch svg{position:absolute;inset:0;width:100%;height:100%}
-.torch span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;font-weight:600;color:var(--onaccent)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:50%;background:var(--gc);display:inline-block}
@@ -418,7 +414,6 @@ html.sp-dark .stx span{animation-name:stlk}
   var THEMES = [
     {id:'apple', name:'Apple Home'},
     {id:'raflar', name:'Raflar'},
-    {id:'fener', name:'El feneri'},
     {id:'agac', name:'Ağaç'},
     {id:'cevre', name:'Düğüm ağı'},
     {id:'kroki', name:'Ev krokisi'},
@@ -437,7 +432,7 @@ html.sp-dark .stx span{animation-name:stlk}
   function load(){
     var s = {};
     try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { s = {}; }
-    var old = {gece:'raflar', aydinlik:'fener', halka:'fener'};
+    var old = {gece:'raflar', aydinlik:'apple', halka:'apple'};
     if (old[s.theme]) s.theme = old[s.theme];
     if (s.theme === 'petek') s.theme = 'watch';
     if (!findBy(THEMES, s.theme)) s.theme = 'apple';
@@ -594,7 +589,6 @@ html.sp-dark .stx span{animation-name:stlk}
       return;
     }
     var t = state.theme;
-    if (t === 'fener') { renderFener(root); return; }
     if (t === 'agac') { renderTree(root); return; }
     if (t === 'cevre') { renderCevre(root); return; }
     if (t === 'kroki') { renderKroki(root); return; }
@@ -712,45 +706,6 @@ html.sp-dark .stx span{animation-name:stlk}
     b.setAttribute('aria-label', p.name + (p.sub ? ', ' + p.sub : ''));
     b.addEventListener('click', function(){ onTile(p); });
     return b;
-  }
-  function renderFener(root){
-    var items = ordered(), w = vwidth();
-    var PITCH = 78, cap = Math.max(2, Math.floor(w / PITCH));
-    var rows = [], left = items.length, n = 2;
-    while (left > 0) { var m = Math.min(Math.min(n, cap), left); rows.push(m); left -= m; n++; }
-    var R = rows.length, ROWH = 100, TORCH = 92;
-    var H = TORCH + R * ROWH + 16;
-    var box = el('div', 'orbit');
-    box.style.height = H + 'px';
-    var beam = el('div', 'beam');
-    beam.style.height = (H - TORCH + 28) + 'px';
-    beam.style.clipPath = 'polygon(calc(50% - 34px) 100%, calc(50% + 34px) 100%, 100% 0, 0 0)';
-    box.appendChild(beam);
-    var tor = el('div', 'torch', '<svg viewBox="0 0 96 92" aria-hidden="true"><ellipse cx="48" cy="5" rx="34" ry="5" fill="#fff" opacity="0.9"/><path style="fill:var(--accent)" d="M14 5h68l-12 24H26z"/><rect style="fill:var(--accent)" x="26" y="26" width="44" height="64" rx="11"/><rect x="42" y="33" width="12" height="6" rx="3" fill="#fff" opacity="0.45"/></svg><span>Home</span>');
-    box.appendChild(tor);
-    var idx = 0, i;
-    rows.forEach(function(cnt, ri){
-      var frac = R > 1 ? ri / (R - 1) : 1;
-      var span = (w - 80) * (0.38 + 0.62 * frac);
-      var gap = cnt > 1 ? Math.max(PITCH, span / (cnt - 1)) : 0;
-      if (cnt > 1 && gap * (cnt - 1) > w - 80) gap = (w - 80) / (cnt - 1);
-      var y = H - TORCH - 20 - ri * ROWH - 30;
-      for (i = 0; i < cnt; i++) {
-        var b = oBtn(items[idx++], false);
-        b.style.left = (w / 2 + (i - (cnt - 1) / 2) * gap) + 'px';
-        b.style.top = y + 'px';
-        box.appendChild(b);
-      }
-    });
-    root.appendChild(box);
-    var lg = el('div', 'legend');
-    state.groups.concat(items.some(function(p){ return p.g === ''; }) ? [{name:'Diğer', c:'gray'}] : []).forEach(function(g){
-      var sp = el('span', '', '<i></i><b style="font-weight:500"></b>');
-      sp.setAttribute('data-gc', g.c);
-      sp.querySelector('b').textContent = g.name;
-      lg.appendChild(sp);
-    });
-    root.appendChild(lg);
   }
   function renderTree(root){
     var w = vwidth(), cx = w / 2, d = Math.min(88, cx - 50);
@@ -966,7 +921,7 @@ html.sp-dark .stx span{animation-name:stlk}
   var rzT = null;
   window.addEventListener('resize', function(){
     clearTimeout(rzT);
-    rzT = setTimeout(function(){ if (['fener','agac','cevre','kroki','watch'].indexOf(state.theme) >= 0) renderHome(); }, 150);
+    rzT = setTimeout(function(){ if (['agac','cevre','kroki','watch'].indexOf(state.theme) >= 0) renderHome(); }, 150);
   });
 
   /* ---- ayarlar: tema kartları ve renk şeridi ---- */
@@ -974,7 +929,6 @@ html.sp-dark .stx span{animation-name:stlk}
     var P = {
       apple: '<rect class="sh" x="10" y="10" width="50" height="28" rx="8"/><rect class="sh" x="70" y="10" width="50" height="28" rx="8"/><rect class="sh" x="10" y="46" width="50" height="28" rx="8"/><rect class="sh" x="70" y="46" width="50" height="28" rx="8"/><circle class="sa" cx="20" cy="20" r="4"/><circle class="sa" cx="80" cy="20" r="4"/><circle class="sa" cx="20" cy="56" r="4"/><circle class="sa" cx="80" cy="56" r="4"/>',
       raflar: '<rect class="sh" x="10" y="8" width="28" height="3" rx="1.5"/><rect class="sh" x="10" y="15" width="34" height="24" rx="6"/><rect class="sh" x="50" y="15" width="34" height="24" rx="6"/><rect class="sh" x="90" y="15" width="34" height="24" rx="6"/><rect class="sh" x="10" y="48" width="28" height="3" rx="1.5"/><rect class="sh" x="10" y="55" width="34" height="24" rx="6"/><rect class="sh" x="50" y="55" width="34" height="24" rx="6"/><rect class="sh" x="90" y="55" width="34" height="24" rx="6"/><circle class="sa" cx="18" cy="23" r="3.5"/><circle class="sa" cx="58" cy="23" r="3.5"/><circle class="sa" cx="18" cy="63" r="3.5"/>',
-      fener: '<path class="sh" d="M56 68h18l44-62H12z" opacity="0.5"/><path class="sa" d="M50 68h30l-5 6H55z"/><rect class="sa" x="55" y="73" width="20" height="11" rx="3"/><circle class="sh" cx="55" cy="58" r="4.6"/><circle class="sh" cx="75" cy="58" r="4.6"/><circle class="sh" cx="45" cy="44" r="4.6"/><circle class="sh" cx="65" cy="44" r="4.6"/><circle class="sh" cx="85" cy="44" r="4.6"/><circle class="sh" cx="35" cy="30" r="4.6"/><circle class="sh" cx="55" cy="30" r="4.6"/><circle class="sh" cx="75" cy="30" r="4.6"/><circle class="sh" cx="95" cy="30" r="4.6"/><circle class="sh" cx="28" cy="15" r="4.6"/><circle class="sh" cx="52" cy="15" r="4.6"/><circle class="sh" cx="78" cy="15" r="4.6"/><circle class="sh" cx="102" cy="15" r="4.6"/>',
       agac: '<path class="sl2" d="M65 14V82" style="stroke-width:3"/><rect class="sa" x="52" y="4" width="26" height="10" rx="4"/><path class="sl2" d="M65 26H38M65 42H92M65 58H38M65 74H92" style="stroke-width:2"/><circle class="sh" cx="33" cy="26" r="6"/><circle class="sh" cx="97" cy="42" r="6"/><circle class="sh" cx="33" cy="58" r="6"/><circle class="sa" cx="97" cy="74" r="6"/>',
       cevre: '<path class="sl2" d="M65 42L40 24L22 28M65 42L96 18M65 42L100 46L112 64M65 42L50 62L38 72M65 42L88 70" style="stroke-dasharray:3 3"/><rect class="sa" x="55" y="33" width="20" height="18" rx="5"/><circle class="sh" cx="22" cy="28" r="6"/><circle class="sh" cx="96" cy="18" r="6"/><circle class="sh" cx="112" cy="64" r="6"/><circle class="sh" cx="38" cy="72" r="6"/><circle class="sh" cx="88" cy="70" r="6"/><circle class="sh" cx="36" cy="46" r="0"/>',
       kroki: '<rect class="sl2" x="14" y="6" width="102" height="72" rx="4"/><path class="sl2" d="M14 36H52M78 22H116M78 56H116M52 6V78M78 6V78"/><path class="sl2" d="M65 42V20M65 42V64" style="stroke-dasharray:3 3"/><rect class="sa" x="58" y="36" width="14" height="12" rx="3"/><circle class="sh" cx="30" cy="20" r="5"/><circle class="sh" cx="100" cy="14" r="5"/><circle class="sh" cx="34" cy="58" r="5"/><circle class="sh" cx="98" cy="40" r="5"/><circle class="sh" cx="98" cy="66" r="5"/>',
