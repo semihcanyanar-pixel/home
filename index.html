@@ -108,6 +108,7 @@ h1,h2,p{margin:0}
 .kh-h{width:58px;height:24px}.kh-h b{width:26px;height:3px}
 .kh-v{width:24px;height:58px}.kh-v b{width:3px;height:26px}
 .kr.edit .kh{display:flex}
+.wlt{position:absolute;right:10px;bottom:10px;z-index:9;cursor:pointer}
 .kb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kx{display:none;position:absolute;left:calc(50% - 31px);top:-7px;width:22px;height:22px;border-radius:50%;background:#ff3b30;color:#fff;align-items:center;justify-content:center;z-index:6;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .kr.edit .kx{display:flex}
@@ -477,6 +478,7 @@ html.sp-dark .stx span{animation-name:stlk}
     s.groups.forEach(function(g, i){ if (!findBy(GCOLS, g.c) && !/^h\d{1,3}$/.test(g.c)) g.c = GCOLS[i % GCOLS.length].id; });
     if (typeof s.accent !== 'string' || (s.accent !== '' && !findBy(ACCENTS, s.accent) && !/^h\d{1,3}$/.test(s.accent))) s.accent = '';
     s.klab = s.klab !== false;
+    s.wlab = s.wlab !== false;
     s.khide = Array.isArray(s.khide) ? s.khide.filter(function(x){ return typeof x === 'string'; }) : [];
     var kp = {};
     if (s.kpos && typeof s.kpos === 'object') Object.keys(s.kpos).forEach(function(k){ var o = s.kpos[k]; if (o && isFinite(o.x) && isFinite(o.y)) kp[k] = {x: +o.x, y: +o.y}; });
@@ -680,6 +682,13 @@ html.sp-dark .stx span{animation-name:stlk}
       return b;
     });
     box.appendChild(nm);
+    var wshow = state.wlab !== false;
+    if (!wshow) nm.style.display = 'none';
+    var wt = el('button', 'krt kaa wlt', '<span>Aa</span>');
+    wt.type = 'button'; wt.setAttribute('aria-label', wshow ? 'Yazıyı gizle' : 'Yazıyı göster'); wt.setAttribute('aria-pressed', wshow ? 'false' : 'true');
+    wt.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    wt.addEventListener('click', function(e){ e.stopPropagation(); state.wlab = !wshow; save(); renderHome(); });
+    box.appendChild(wt);
     var ox = 0, oy = 0, best = 0, raf = 0;
     function clamp(){ ox = Math.max(-maxX, Math.min(-minX, ox)); oy = Math.max(-maxY, Math.min(-minY, oy)); }
     function draw(){
