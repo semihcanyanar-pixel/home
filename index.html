@@ -25,6 +25,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+html,body{overscroll-behavior-y:none}
 body{min-height:100vh;min-height:100dvh}
 button{font-family:inherit;color:inherit}
 h1,h2,p{margin:0}
@@ -509,7 +510,7 @@ body.still .rst .rsh{animation:none}
   var KEY = 'home.v1';
   var ICONS = {
     klima:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
-    bosch:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M8 7h.01M11 7h.01"/>',
+    bosch:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 8h16"/><path d="M7 5.5h.01M10 5.5h.01"/><path d="M9 11h6"/><path d="M7.5 14.5l1 3.5h7l1-3.5z"/>',
     robot:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2"/>',
     dikey:'<path d="M10 3l2 13"/><path d="M7 20h9l-1.5-4h-6z"/>',
     nem:'<path d="M12 3c3.5 4.5 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-5.5 6-10z"/>',
