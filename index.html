@@ -113,7 +113,7 @@ input.hr{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;h
 .hr.off::-moz-range-thumb{background:#8e8e93}
 /* kayan balonlar */
 .wat{position:relative;width:100%;margin-top:10px;border-radius:22px;background:var(--card);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.wb{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;padding:0;border:1.5px solid var(--gc,var(--border));background:var(--gcbg,var(--bg));display:flex;align-items:center;justify-content:center;will-change:transform;cursor:pointer}
+.wb{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;padding:0;border:1.5px solid var(--gc,var(--border));background:var(--gcbg,var(--bg));display:flex;align-items:center;justify-content:center;will-change:transform;cursor:pointer}
 .wb svg{stroke:var(--gcfg,var(--accent));pointer-events:none}
 .wnm{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none}
 .wnm b{display:block;font-size:16px;font-weight:600;color:var(--text)}
@@ -620,21 +620,21 @@ html.sp-dark .stx span{animation-name:stlk}
 
   function renderWatch(root){
     var items = ordered(), n = items.length, w = vwidth();
-    var h = Math.max(440, Math.min((window.innerHeight || 800) - 250, 640)), P = 94, cells = [], q, r;
+    var h = Math.max(440, Math.min((window.innerHeight || 800) - 250, 640)), P = 100, cells = [], q, r;
     for (q = -5; q <= 5; q++) for (r = -5; r <= 5; r++) {
       var d0 = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
       if (d0 <= 5) cells.push({q: q, r: r, d: d0, a: Math.atan2(r * 0.866, q + r / 2)});
     }
     cells.sort(function(a, b){ return a.d - b.d || a.a - b.a; });
-    var pos = items.map(function(p, i){ var c = cells[i]; return {p: p, x: P * (c.q + c.r / 2), y: P * 0.866 * c.r}; });
+    var pos = items.map(function(p, i){ var c = cells[i]; return {p: p, x: P * (c.q + c.r / 2), y: P * 1.12 * c.r}; });
     var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     pos.forEach(function(o){ minX = Math.min(minX, o.x); maxX = Math.max(maxX, o.x); minY = Math.min(minY, o.y); maxY = Math.max(maxY, o.y); });
     var box = el('div', 'wat');
     box.style.height = h + 'px';
-    var cx = w / 2, cy = (h - 40) / 2, RAD = Math.min(w, h - 40) / 2 * 1.02;
+    var cx = w / 2, cy = (h - 40) / 2, RAD = Math.min(w, h - 40) / 2 * 1.05;
     var nm = el('div', 'wnm', '<b></b><small></small>');
     var els = pos.map(function(o){
-      var b = el('button', 'wb', svg(o.p.icon, 26));
+      var b = el('button', 'wb', svg(o.p.icon, 34));
       b.type = 'button';
       b.setAttribute('data-gc', gcolOf(o.p.g));
       b.setAttribute('aria-label', o.p.name + (o.p.sub ? ', ' + o.p.sub : ''));
@@ -647,8 +647,8 @@ html.sp-dark .stx span{animation-name:stlk}
     function draw(){
       var bd = 1e9;
       pos.forEach(function(o, i){
-        var x = cx + o.x + ox, y = cy + o.y + oy, d = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / RAD;
-        var s = Math.max(0.3, 1.16 - d * 0.85);
+        var x = cx + o.x + ox, y = cy + o.y + oy, d = Math.sqrt(Math.pow((x - cx) / (w / 2), 2) + Math.pow((y - cy) / ((h - 40) / 2), 2)) * 0.95;
+        var s = Math.max(0.34, 1.2 - d * 0.78);
         els[i].style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
         els[i].style.opacity = Math.max(0.3, 1.1 - d * 0.5).toFixed(2);
         if (d < bd) { bd = d; best = i; }
