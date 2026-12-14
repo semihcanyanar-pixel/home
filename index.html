@@ -186,12 +186,15 @@ body[data-theme=watch]:not([data-mode=acik]) .wat{background:radial-gradient(120
 body[data-theme=watch]:not([data-mode=acik]) .wb{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,.1) 22%,transparent 40%),radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--gc) 34%,var(--bg)),color-mix(in srgb,var(--gc) 14%,var(--bg)) 75%);border-color:color-mix(in srgb,var(--gc) 70%,#fff);box-shadow:0 0 18px -2px var(--gc),inset 0 -6px 12px rgba(0,0,0,.35)}
 body[data-theme=watch]:not([data-mode=acik]) .wb .i3 svg{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
 /* ton cubugu */
-.trow{margin-top:12px;gap:10px}
-.trow .tl{font-size:13px;font-weight:600;color:var(--muted);flex:none}
-.trow{flex-wrap:wrap}
-.trow .tl{width:34px}
-.nch{display:flex;gap:6px;flex:0 0 100%}
-.nch button{border:1.5px solid rgba(128,128,128,.4);border-radius:14px;height:28px;padding:0 10px;font:600 12px/1 inherit;font-family:inherit;background:var(--card);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.vcard{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.vcard .hrow{gap:12px}
+.vcard .tl{width:44px;flex:none;font-size:14px;font-weight:600;color:var(--muted)}
+.vcard .hr{flex:1;min-width:0}
+.nch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nch.n1{grid-template-columns:1fr}
+.nch button::before{flex:none}
+.nch button{white-space:nowrap;min-width:0;padding:0 6px!important}
+.nch button{justify-content:center;border:1.5px solid rgba(128,128,128,.35);border-radius:12px;height:38px;padding:0 8px;font:600 13px/1 inherit;font-family:inherit;background:var(--card);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .nch button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid rgba(128,128,128,.5)}
 .nch button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 /* kayan balonlar */
@@ -454,7 +457,6 @@ body.still .rst .rsh{animation:none}
     <div class="spq" id="spq" hidden></div>
     <div class="lab">Vurgu rengi</div>
     <div class="swrow" id="accents"></div>
-    <div class="hrow trow" id="accents2"></div>
     <div class="lab">Gruplar</div>
     <div class="group" id="grpList"></div>
     <div class="btns"><button class="btn" id="addGrp" type="button">+ Grup ekle</button></div>
@@ -526,7 +528,6 @@ body.still .rst .rsh{animation:none}
   <input id="gName" type="text" maxlength="30" placeholder="Örn. Mutfak" autocomplete="off">
   <label>Renk</label>
   <div class="swrow" id="gColors"></div>
-  <div class="hrow trow" id="gColors2"></div>
   <div class="btns">
     <button class="btn" id="gList" type="button">Ürün listesi</button>
     <button class="btn pri" id="gSave" type="button">Kaydet</button>
@@ -763,7 +764,7 @@ body.still .rst .rsh{animation:none}
   function toneOf(c){ var p = colParse(c); return p && !p.n ? p.t : 50; }
   function toneRow(host, o){
     host.innerHTML = '';
-    var lab = el('span', 'tl', 'Ton'), rg = el('input', 'hr'), chips = el('div', 'nch');
+    var lab = el('span', 'tl', 'Ton'), rg = el('input', 'hr'), chips = o.chips || el('div');
     rg.type = 'range'; rg.min = 0; rg.max = 100; rg.step = 1; rg.setAttribute('aria-label', 'Ton');
     function cur(){ return colParse(o.get()) || {n: false, h: hueOf(o.get()), t: 50}; }
     function codeAt(v){ var p = cur(); return p.n ? 'g' + v : 'h' + p.h + (v === 50 ? '' : 't' + v); }
@@ -775,12 +776,7 @@ body.still .rst .rsh{animation:none}
     }
     rg.addEventListener('input', function(){ o.set(codeAt(+rg.value), false); rg.style.setProperty('--c', o.css(codeAt(+rg.value))); });
     rg.addEventListener('change', function(){ o.set(codeAt(+rg.value), true); sync(); });
-    [['g8', 'Siyah', '#111'], ['g50', 'Gri', '#8e8e93'], ['g94', 'Beyaz', '#f4f4f6']].forEach(function(x){
-      var b = el('button', '', x[1]); b.type = 'button'; b.setAttribute('data-c', x[0]); b.style.setProperty('--c', x[2]);
-      b.addEventListener('click', function(){ o.set(x[0], true); sync(); });
-      chips.appendChild(b);
-    });
-    host.appendChild(lab); host.appendChild(rg); host.appendChild(chips);
+    host.appendChild(lab); host.appendChild(rg);
     sync();
     return sync;
   }
@@ -805,15 +801,27 @@ body.still .rst .rsh{animation:none}
     if (!st) { st = document.createElement('style'); st.id = 'hueCss'; document.head.appendChild(st); }
     st.textContent = css;
   }
-  function hueBar(val, off, color, onInput, onChange){
+  function hueBar(code, off, colorOf, onCode, onChange){
     var r = el('input', 'hr' + (off ? ' off' : ''));
-    r.type = 'range'; r.min = 0; r.max = 359; r.step = 1; r.value = val;
+    r.type = 'range'; r.min = 0; r.max = 1000; r.step = 1;
     r.setAttribute('aria-label', 'Renk');
-    r.style.setProperty('--c', color(val));
-    r.addEventListener('input', function(){ r.classList.remove('off'); r.style.setProperty('--c', color(+r.value)); onInput(+r.value); });
-    r.addEventListener('change', function(){ onChange(+r.value); });
+    var stops = ['#000 0%', '#5a5a5a 6%'];
+    for (var i = 0; i <= 12; i++) stops.push('hsl(' + (i * 30) + ' 80% 55%) ' + (8 + i * 7) + '%');
+    stops.push('#bdbdbd 94%', '#fff 100%');
+    r.style.setProperty('background', 'linear-gradient(to right,' + stops.join(',') + ')', 'important');
+    function posOf(c){
+      var q = colParse(c);
+      if (q && q.n) return Math.round(q.l <= 50 ? Math.max(0, Math.min(40, q.l - 4)) * 1.5 : 940 + Math.max(0, Math.min(40, q.l - 56)) * 1.5);
+      return Math.round(60 + hueOf(c) / 359 * 880);
+    }
+    function codeOf(v){ return v < 60 ? 'g' + Math.round(4 + v / 1.5) : v > 940 ? 'g' + Math.round(56 + (v - 940) / 1.5) : 'h' + Math.round((v - 60) / 880 * 359); }
+    r.value = posOf(code);
+    r.style.setProperty('--c', colorOf(code));
+    r.addEventListener('input', function(){ var c = codeOf(+r.value); r.classList.remove('off'); r.style.setProperty('--c', colorOf(c)); onCode(c); });
+    r.addEventListener('change', function(){ onChange(codeOf(+r.value)); });
     return r;
   }
+  function withTone(c, cur){ return c.charAt(0) === 'h' ? c + (toneOf(cur) === 50 ? '' : 't' + toneOf(cur)) : c; }
   function accentCols(){
     if (colParse(state.accent)) return {l: accCss(state.accent, true), d: accCss(state.accent, false)};
     return findBy(ACCENTS, state.accent);
@@ -827,28 +835,27 @@ body.still .rst .rsh{animation:none}
     st.setProperty('--segon', lt ? a.l : a.d);
     st.setProperty('--segontx', lt ? '#ffffff' : '#111111');
   }
+  function colRows(box, withCh){
+    box.innerHTML = ''; box.className = 'vcard';
+    var r1 = el('div', 'hrow'), r2 = el('div', 'hrow trow'), ch = el('div', 'nch');
+    r1.appendChild(el('span', 'tl', 'Renk'));
+    box.appendChild(r1); box.appendChild(r2); if (withCh) box.appendChild(ch);
+    return {r1: r1, r2: r2, ch: ch};
+  }
   function renderAccents(){
-    var box = $('accents');
-    box.innerHTML = '';
-    box.className = 'hrow';
+    var box = $('accents'), R = colRows(box, true);
     var lt = state.mode === 'acik';
-    var def = findBy(MODES, state.mode).dot;
-    var chip = el('button', 'sw');
-    chip.type = 'button';
-    chip.style.setProperty('--c', def);
-    chip.setAttribute('aria-label', 'Varsayılan');
-    chip.textContent = 'Varsayılan';
-    chip.style.cssText += ';width:auto;height:34px;padding:0 14px;border-radius:17px;font:600 13px/1 inherit;font-family:inherit;color:#fff';
-    chip.setAttribute('aria-pressed', state.accent === '' ? 'true' : 'false');
+    var dch = el('button', '', 'Varsayılan'); dch.type = 'button'; dch.setAttribute('data-c', '');
+    dch.style.setProperty('--c', findBy(MODES, state.mode).dot);
+    R.ch.classList.add('n1'); R.ch.appendChild(dch);
     var sync = null;
-    var bar = hueBar(hueOf(state.accent), state.accent === '' || (colParse(state.accent) || {}).n, function(h){ return accCss('h' + h, lt); }, function(h){
-      state.accent = 'h' + h + (toneOf(state.accent) === 50 ? '' : 't' + toneOf(state.accent)); applyAccent(); chip.setAttribute('aria-pressed', 'false');
+    var bar = hueBar(state.accent, state.accent === '', function(c){ return accCss(c, lt) || accCss('h210', lt); }, function(c){
+      state.accent = withTone(c, state.accent); applyAccent(); if (sync) sync();
     }, function(){ save(); if (sync) sync(); });
-    sync = toneRow($('accents2'), {get: function(){ return state.accent; }, css: function(c){ return accCss(c, lt) || (lt ? '#1a6fd0' : '#85B7EB'); },
-      set: function(c, fin){ state.accent = c; applyAccent(); chip.setAttribute('aria-pressed', 'false'); bar.classList.toggle('off', !!colParse(c) && colParse(c).n); if (fin) save(); }});
-    chip.addEventListener('click', function(){ state.accent = ''; save(); applyAccent(); chip.setAttribute('aria-pressed', 'true'); bar.classList.add('off'); sync(); });
-    box.appendChild(chip);
-    box.appendChild(bar);
+    R.r1.appendChild(bar);
+    sync = toneRow(R.r2, {chips: R.ch, get: function(){ return state.accent; }, css: function(c){ return accCss(c, lt) || (lt ? '#1a6fd0' : '#85B7EB'); },
+      set: function(c, fin){ state.accent = c; applyAccent(); bar.classList.remove('off'); if (fin) save(); }});
+    dch.addEventListener('click', function(){ state.accent = ''; save(); applyAccent(); bar.classList.add('off'); sync(); });
   }
 
   /* ---- ana ekran yerleşimleri ---- */
@@ -1532,6 +1539,8 @@ body.still .rst .rsh{animation:none}
         box.appendChild(b);
       });
     });
+  }
+  function renderSpq(){
     var q = $('spq'), m0 = findBy(MODES, state.mode), ask = state.mode === 'okyanus' || state.mode === 'gunbatimi';
     q.hidden = !ask;
     if (!ask) return;
@@ -1540,8 +1549,8 @@ body.still .rst .rsh{animation:none}
     var yes = q.children[1], no = q.children[2], cur = state.spc[state.mode];
     yes.setAttribute('aria-pressed', cur === true ? 'true' : 'false');
     no.setAttribute('aria-pressed', cur === false ? 'true' : 'false');
-    yes.addEventListener('click', function(){ state.spc[state.mode] = true; save(); renderModes(); });
-    no.addEventListener('click', function(){ state.spc[state.mode] = false; save(); renderModes(); });
+    yes.addEventListener('click', function(){ state.spc[state.mode] = true; save(); renderSpq(); });
+    no.addEventListener('click', function(){ state.spc[state.mode] = false; save(); renderSpq(); });
   }
   function renderModes(){
     var box = $('modes');
@@ -1557,6 +1566,7 @@ body.still .rst .rsh{animation:none}
         box.appendChild(b);
       });
     });
+    renderSpq();
   }
 
   function cfgText(p){
@@ -1739,14 +1749,11 @@ body.still .rst .rsh{animation:none}
   /* ---- grup ekle / düzenle ---- */
   var gCur = null, gLast = null, gColor = 'blue';
   function renderGColors(){
-    var box = $('gColors');
-    box.innerHTML = '';
-    box.className = 'hrow';
-    var sync = null;
-    box.appendChild(hueBar(hueOf(gColor), false, function(h){ return gcCss('h' + h).gc; }, function(h){
-      gColor = 'h' + h + (toneOf(gColor) === 50 ? '' : 't' + toneOf(gColor)); hueCss();
+    var box = $('gColors'), R = colRows(box, false), sync = null;
+    R.r1.appendChild(hueBar(gColor, false, function(c){ var q = gcCss(c); return q ? q.gc : '#378ADD'; }, function(c){
+      gColor = withTone(c, gColor); hueCss(); if (sync) sync();
     }, function(){ if (sync) sync(); }));
-    sync = toneRow($('gColors2'), {get: function(){ return gColor; }, css: function(c){ var q = gcCss(c); return q ? q.gc : GHEX[c] || '#378ADD'; },
+    sync = toneRow(R.r2, {get: function(){ return gColor; }, css: function(c){ var q = gcCss(c); return q ? q.gc : GHEX[c] || '#378ADD'; },
       set: function(c){ gColor = c; hueCss(); }});
     hueCss();
   }
