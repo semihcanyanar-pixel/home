@@ -177,6 +177,15 @@ input.hr{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;h
 #accents input.hr::-webkit-slider-thumb{width:30px;height:30px}
 .hr.off::-webkit-slider-thumb{background:#8e8e93}
 .hr.off::-moz-range-thumb{background:#8e8e93}
+/* ton cubugu */
+.trow{margin-top:12px;gap:10px}
+.trow .tl{font-size:13px;font-weight:600;color:var(--muted);flex:none}
+.trow{flex-wrap:wrap}
+.trow .tl{width:34px}
+.nch{display:flex;gap:6px;flex:0 0 100%}
+.nch button{border:1.5px solid rgba(128,128,128,.4);border-radius:14px;height:28px;padding:0 10px;font:600 12px/1 inherit;font-family:inherit;background:var(--card);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.nch button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid rgba(128,128,128,.5)}
+.nch button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 /* kayan balonlar */
 .wat{position:relative;width:100%;margin-top:10px;border-radius:22px;background:var(--card);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .wb{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;padding:0;border:1.5px solid var(--gc,var(--border));background:var(--gcbg,var(--bg));display:flex;align-items:center;justify-content:center;will-change:transform;cursor:pointer}
@@ -429,6 +438,7 @@ body.still .rst .rsh{animation:none}
     <div class="modes" id="modes"></div>
     <div class="lab">Vurgu rengi</div>
     <div class="swrow" id="accents"></div>
+    <div class="hrow trow" id="accents2"></div>
     <div class="lab">Gruplar</div>
     <div class="group" id="grpList"></div>
     <div class="btns"><button class="btn" id="addGrp" type="button">+ Grup ekle</button></div>
@@ -500,6 +510,7 @@ body.still .rst .rsh{animation:none}
   <input id="gName" type="text" maxlength="30" placeholder="Örn. Mutfak" autocomplete="off">
   <label>Renk</label>
   <div class="swrow" id="gColors"></div>
+  <div class="hrow trow" id="gColors2"></div>
   <div class="btns">
     <button class="btn" id="gList" type="button">Ürün listesi</button>
     <button class="btn pri" id="gSave" type="button">Kaydet</button>
@@ -612,8 +623,8 @@ body.still .rst .rsh{animation:none}
     if (!Array.isArray(s.groups)) s.groups = cloneGroups();
     s.groups = s.groups.filter(function(g){ return g && typeof g.id === 'string' && typeof g.name === 'string'; });
     if (!s.groups.length) s.groups = cloneGroups();
-    s.groups.forEach(function(g, i){ if (!findBy(GCOLS, g.c) && !/^h\d{1,3}$/.test(g.c)) g.c = GCOLS[i % GCOLS.length].id; });
-    if (typeof s.accent !== 'string' || (s.accent !== '' && !findBy(ACCENTS, s.accent) && !/^h\d{1,3}$/.test(s.accent))) s.accent = '';
+    s.groups.forEach(function(g, i){ if (!findBy(GCOLS, g.c) && !/^(h\d{1,3}(t\d{1,3})?|g\d{1,3})$/.test(g.c)) g.c = GCOLS[i % GCOLS.length].id; });
+    if (typeof s.accent !== 'string' || (s.accent !== '' && !findBy(ACCENTS, s.accent) && !/^(h\d{1,3}(t\d{1,3})?|g\d{1,3})$/.test(s.accent))) s.accent = '';
     var vsn = {}, obz = isFinite(s.bsz) ? Math.max(0.7, Math.min(1.4, +s.bsz)) : 1, ost = s.still === true;
     ['apple', 'raflar', 'agac', 'cevre', 'kroki', 'watch'].forEach(function(t){
       var o = s.vs && s.vs[t] ? s.vs[t] : {};
@@ -712,8 +723,51 @@ body.still .rst .rsh{animation:none}
     renderAccents();
     renderHome();
   }
+  function colParse(c){
+    var m = /^h(\d{1,3})(?:t(\d{1,3}))?$/.exec(c || '');
+    if (m) return {n: false, h: +m[1] % 360, t: m[2] == null ? 50 : Math.min(100, +m[2])};
+    m = /^g(\d{1,3})$/.exec(c || '');
+    if (m) return {n: true, l: Math.min(100, +m[1]), h: 210, t: 50};
+    return null;
+  }
+  function toneL(t, base, lo, hi){ return t < 50 ? lo + (base - lo) * t / 50 : base + (hi - base) * (t - 50) / 50; }
+  function gcCss(c){
+    var p = colParse(c); if (!p) return null;
+    if (p.n) return {gc: 'hsl(0 0% ' + p.l + '%)', gcd: 'hsl(0 0% ' + Math.min(p.l, 38) + '%)', gcl: 'hsl(0 0% ' + Math.max(p.l, 66) + '%)'};
+    var l = Math.round(toneL(p.t, 55, 18, 86));
+    return {gc: 'hsl(' + p.h + ' 62% ' + l + '%)', gcd: 'hsl(' + p.h + ' 62% ' + Math.max(8, l - 21) + '%)', gcl: 'hsl(' + p.h + ' 78% ' + Math.min(92, l + 19) + '%)'};
+  }
+  function accCss(c, lt){
+    var p = colParse(c); if (!p) return null;
+    if (p.n) return lt ? 'hsl(0 0% ' + Math.min(p.l, 45) + '%)' : 'hsl(0 0% ' + Math.max(p.l, 62) + '%)';
+    return lt ? 'hsl(' + p.h + ' 75% ' + Math.round(toneL(p.t, 42, 14, 62)) + '%)' : 'hsl(' + p.h + ' 80% ' + Math.round(toneL(p.t, 70, 38, 88)) + '%)';
+  }
+  function toneOf(c){ var p = colParse(c); return p && !p.n ? p.t : 50; }
+  function toneRow(host, o){
+    host.innerHTML = '';
+    var lab = el('span', 'tl', 'Ton'), rg = el('input', 'hr'), chips = el('div', 'nch');
+    rg.type = 'range'; rg.min = 0; rg.max = 100; rg.step = 1; rg.setAttribute('aria-label', 'Ton');
+    function cur(){ return colParse(o.get()) || {n: false, h: hueOf(o.get()), t: 50}; }
+    function codeAt(v){ var p = cur(); return p.n ? 'g' + v : 'h' + p.h + (v === 50 ? '' : 't' + v); }
+    function sync(){
+      var p = cur(), a = p.n ? 'g0' : 'h' + p.h + 't0', b = p.n ? 'g50' : 'h' + p.h, c = p.n ? 'g100' : 'h' + p.h + 't100';
+      rg.style.setProperty('background', 'linear-gradient(to right,' + o.css(a) + ',' + o.css(b) + ',' + o.css(c) + ')', 'important');
+      rg.value = p.n ? p.l : p.t; rg.style.setProperty('--c', o.css(o.get() && colParse(o.get()) ? o.get() : b));
+      [].forEach.call(chips.children, function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-c') === o.get() ? 'true' : 'false'); });
+    }
+    rg.addEventListener('input', function(){ o.set(codeAt(+rg.value), false); rg.style.setProperty('--c', o.css(codeAt(+rg.value))); });
+    rg.addEventListener('change', function(){ o.set(codeAt(+rg.value), true); sync(); });
+    [['g8', 'Siyah', '#111'], ['g50', 'Gri', '#8e8e93'], ['g94', 'Beyaz', '#f4f4f6']].forEach(function(x){
+      var b = el('button', '', x[1]); b.type = 'button'; b.setAttribute('data-c', x[0]); b.style.setProperty('--c', x[2]);
+      b.addEventListener('click', function(){ o.set(x[0], true); sync(); });
+      chips.appendChild(b);
+    });
+    host.appendChild(lab); host.appendChild(rg); host.appendChild(chips);
+    sync();
+    return sync;
+  }
   function hueOf(c){
-    var m = /^h(\d{1,3})$/.exec(c || '');
+    var m = /^h(\d{1,3})(?:t\d{1,3})?$/.exec(c || '');
     if (m) return +m[1] % 360;
     var a = findBy(ACCENTS, c), hx = GHEX[c] || (a && a.d);
     if (!hx) return 210;
@@ -726,8 +780,8 @@ body.still .rst .rsh{animation:none}
   function hueCss(){
     var seen = {}, css = '';
     state.groups.map(function(g){ return g.c; }).concat([gColor]).forEach(function(c){
-      var m = /^h(\d{1,3})$/.exec(c || '');
-      if (m && !seen[c]) { seen[c] = 1; var h = +m[1]; css += '[data-gc="' + c + '"]{--gc:hsl(' + h + ' 62% 55%);--gcd:hsl(' + h + ' 62% 34%);--gcl:hsl(' + h + ' 78% 74%)}'; }
+      var q = gcCss(c);
+      if (q && !seen[c]) { seen[c] = 1; css += '[data-gc="' + c + '"]{--gc:' + q.gc + ';--gcd:' + q.gcd + ';--gcl:' + q.gcl + '}'; }
     });
     var st = document.getElementById('hueCss');
     if (!st) { st = document.createElement('style'); st.id = 'hueCss'; document.head.appendChild(st); }
@@ -743,8 +797,7 @@ body.still .rst .rsh{animation:none}
     return r;
   }
   function accentCols(){
-    var hm = /^h(\d{1,3})$/.exec(state.accent || '');
-    if (hm) { var h = +hm[1]; return {l: 'hsl(' + h + ' 75% 42%)', d: 'hsl(' + h + ' 80% 70%)'}; }
+    if (colParse(state.accent)) return {l: accCss(state.accent, true), d: accCss(state.accent, false)};
     return findBy(ACCENTS, state.accent);
   }
   function applyAccent(){
@@ -769,10 +822,13 @@ body.still .rst .rsh{animation:none}
     chip.textContent = 'Varsayılan';
     chip.style.cssText += ';width:auto;height:34px;padding:0 14px;border-radius:17px;font:600 13px/1 inherit;font-family:inherit;color:#fff';
     chip.setAttribute('aria-pressed', state.accent === '' ? 'true' : 'false');
-    var bar = hueBar(hueOf(state.accent), state.accent === '', function(h){ return lt ? 'hsl(' + h + ' 75% 42%)' : 'hsl(' + h + ' 80% 70%)'; }, function(h){
-      state.accent = 'h' + h; applyAccent(); chip.setAttribute('aria-pressed', 'false');
-    }, function(){ save(); });
-    chip.addEventListener('click', function(){ state.accent = ''; save(); applyAccent(); chip.setAttribute('aria-pressed', 'true'); bar.classList.add('off'); });
+    var sync = null;
+    var bar = hueBar(hueOf(state.accent), state.accent === '' || (colParse(state.accent) || {}).n, function(h){ return accCss('h' + h, lt); }, function(h){
+      state.accent = 'h' + h + (toneOf(state.accent) === 50 ? '' : 't' + toneOf(state.accent)); applyAccent(); chip.setAttribute('aria-pressed', 'false');
+    }, function(){ save(); if (sync) sync(); });
+    sync = toneRow($('accents2'), {get: function(){ return state.accent; }, css: function(c){ return accCss(c, lt) || (lt ? '#1a6fd0' : '#85B7EB'); },
+      set: function(c, fin){ state.accent = c; applyAccent(); chip.setAttribute('aria-pressed', 'false'); bar.classList.toggle('off', !!colParse(c) && colParse(c).n); if (fin) save(); }});
+    chip.addEventListener('click', function(){ state.accent = ''; save(); applyAccent(); chip.setAttribute('aria-pressed', 'true'); bar.classList.add('off'); sync(); });
     box.appendChild(chip);
     box.appendChild(bar);
   }
@@ -1658,9 +1714,12 @@ body.still .rst .rsh{animation:none}
     var box = $('gColors');
     box.innerHTML = '';
     box.className = 'hrow';
-    box.appendChild(hueBar(hueOf(gColor), false, function(h){ return 'hsl(' + h + ' 62% 55%)'; }, function(h){
-      gColor = 'h' + h; hueCss();
-    }, function(){}));
+    var sync = null;
+    box.appendChild(hueBar(hueOf(gColor), false, function(h){ return gcCss('h' + h).gc; }, function(h){
+      gColor = 'h' + h + (toneOf(gColor) === 50 ? '' : 't' + toneOf(gColor)); hueCss();
+    }, function(){ if (sync) sync(); }));
+    sync = toneRow($('gColors2'), {get: function(){ return gColor; }, css: function(c){ var q = gcCss(c); return q ? q.gc : GHEX[c] || '#378ADD'; },
+      set: function(c){ gColor = c; hueCss(); }});
     hueCss();
   }
   function openGrp(id){
