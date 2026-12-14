@@ -76,9 +76,9 @@ h1,h2,p{margin:0}
 .ttwig{position:absolute;height:3px;border-radius:2px;background:var(--gc);z-index:1}
 .tree .oi{transform:translate(-50%,-30px)}
 .tree .oc{width:60px;height:60px}
-.tree .oc{animation:tbr 3.6s ease-in-out infinite}
+.tree .oc,.cev .oc{animation:tbr 3.6s ease-in-out infinite}
 @keyframes tbr{0%,100%{transform:scale(1);box-shadow:0 0 0 0 transparent}50%{transform:scale(1.09);box-shadow:0 0 14px 2px var(--gc)}}
-@media (prefers-reduced-motion:reduce){.tree .oc{animation:none}}
+@media (prefers-reduced-motion:reduce){.tree .oc,.cev .oc{animation:none}}
 .tree .oc svg{width:30px;height:30px}
 .tree .ol{font-size:13px;font-weight:600}
 .ttwig::after,.ttrunk::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--gc),0 0 14px 5px var(--gc);opacity:0;animation-delay:var(--dl,0s)}
@@ -104,7 +104,7 @@ h1,h2,p{margin:0}
 .chub i.b{animation-delay:1.2s}
 @keyframes chr{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.3);opacity:0}}
 .cev .oi,.kri .oi{width:78px;z-index:2}
-.cev .oc,.kri .oc{animation:cpop 3.2s ease-in-out infinite}
+.kri .oc{animation:cpop 3.2s ease-in-out infinite}
 @keyframes cpop{0%,70%,100%{transform:scale(1)}82%{transform:scale(1.16)}}
 .cev .ol,.kri .ol{background:var(--bg);border-radius:6px;padding:1px 4px;width:max-content;max-width:100%;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
 .kri .oi{width:72px!important}
