@@ -54,6 +54,21 @@ h1,h2,p{margin:0}
 .ts{font-size:12px;color:var(--muted);margin-top:2px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
 .note{margin-top:26px;font-size:13px;line-height:1.5;color:var(--muted)}
+/* yerleşimler */
+[data-theme="gece"] .grid{grid-template-columns:1fr;gap:0;border-radius:16px;background:var(--card);border:1px solid var(--border);overflow:hidden}
+[data-theme="gece"] .tile{border:0;border-radius:0;border-top:1px solid var(--border);min-height:60px;background:transparent}
+[data-theme="gece"] .tile:first-child{border-top:0}
+[data-theme="gece"] .tile:active{transform:none;background:var(--bg)}
+.chv{display:none;margin-left:auto;stroke:var(--muted);flex-shrink:0}
+[data-theme="gece"] .chv{display:block}
+.orbit{position:relative;width:100%;margin-top:10px}
+.hub{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:#ffffff}
+.hub svg{stroke:#ffffff}
+.oi{position:absolute;width:72px;transform:translate(-50%,-23px);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;text-align:center}
+.oi:active{transform:translate(-50%,-23px) scale(0.94)}
+.oc{width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.oc svg{stroke:var(--accent)}
+.ol{font-size:10px;line-height:1.2;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
 /* ayarlar */
 #settings{display:none}
 body.in-settings #home{display:none}
@@ -313,11 +328,13 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
     $('modeAcik').setAttribute('aria-pressed', state.mode === 'acik' ? 'true' : 'false');
     $('modeKoyu').setAttribute('aria-pressed', state.mode === 'koyu' ? 'true' : 'false');
     renderThemes();
+    renderHome();
   }
 
   function renderHome(){
     var root = $('sections');
     root.innerHTML = '';
+    if (state.theme === 'aydinlik' && state.items.length) { renderOrbit(root); return; }
     if (!state.items.length) {
       root.appendChild(el('p', 'note', 'Henüz ürün yok. Ayarlar bölümünden ürün ekleyebilirsiniz.'));
       return;
@@ -331,7 +348,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
         var b = el('button', 'tile');
         b.type = 'button';
         b.setAttribute('data-id', p.id);
-        b.innerHTML = '<span class="ico">'+svg(p.icon, 20)+'</span><span><div class="tn"></div><div class="ts"></div></span>';
+        b.innerHTML = '<span class="ico">'+svg(p.icon, 20)+'</span><span><div class="tn"></div><div class="ts"></div></span><svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
         b.querySelector('.tn').textContent = p.name;
         b.querySelector('.ts').textContent = p.sub;
         b.addEventListener('click', function(){ onTile(p); });
@@ -341,6 +358,79 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
       root.appendChild(sec);
     });
   }
+
+  function renderOrbit(root){
+    var items = state.items.filter(function(p){ return p.g === 'ev'; }).concat(state.items.filter(function(p){ return p.g !== 'ev'; }));
+    var vw = document.documentElement.clientWidth || 360;
+    var w = Math.min(vw, 520) - 40;
+    var cx = w / 2, maxRx = w / 2 - 38;
+    var rings = [], left = items.length, k = 0;
+    while (left > 0 && k < 10) {
+      var ry = 92 + k * 72;
+      var rx = Math.min(ry, maxRx);
+      var len = Math.PI * Math.sqrt((rx * rx + ry * ry) / 2) * (150 / 180);
+      var cap = Math.max(2, Math.floor(len / 64) + 1);
+      var n = Math.min(cap, left);
+      rings.push({rx: rx, ry: ry, n: n});
+      left -= n; k++;
+    }
+    var maxRy = rings[rings.length - 1].ry;
+    var cy = maxRy + 40;
+    var pts = [], idx = 0;
+    rings.forEach(function(r){
+      for (var i = 0; i < r.n; i++) {
+        var deg = r.n === 1 ? 270 : 195 + 150 * i / (r.n - 1);
+        var ang = deg * Math.PI / 180;
+        pts.push({p: items[idx++], x: cx + r.rx * Math.cos(ang), y: cy + r.ry * Math.sin(ang)});
+      }
+    });
+    var GAP = 60, HUBD = 82, it, i, j, dx, dy, d, m;
+    for (it = 0; it < 80; it++) {
+      for (i = 0; i < pts.length; i++) {
+        for (j = i + 1; j < pts.length; j++) {
+          dx = pts[i].x - pts[j].x; dy = pts[i].y - pts[j].y;
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d < GAP) {
+            if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+            m = (GAP - d) / 2;
+            pts[i].x += dx / d * m; pts[i].y += dy / d * m;
+            pts[j].x -= dx / d * m; pts[j].y -= dy / d * m;
+          }
+        }
+        dx = pts[i].x - cx; dy = pts[i].y - cy;
+        d = Math.sqrt(dx * dx + dy * dy);
+        if (d < HUBD) { if (d < 0.01) { dx = 0; dy = -1; d = 1; } pts[i].x += dx / d * (HUBD - d); pts[i].y += dy / d * (HUBD - d); }
+        pts[i].x = Math.max(38, Math.min(w - 38, pts[i].x));
+        if (pts[i].y > cy - 40) pts[i].y = cy - 40;
+      }
+    }
+    var minY = 1e9;
+    pts.forEach(function(q){ if (q.y < minY) minY = q.y; });
+    var ofs = Math.max(0, 30 - minY);
+    var box = el('div', 'orbit');
+    box.style.height = (cy + ofs + 70) + 'px';
+    var hub = el('div', 'hub', svg('home', 26) + '<span>Home</span>');
+    hub.style.left = cx + 'px';
+    hub.style.top = (cy + ofs) + 'px';
+    box.appendChild(hub);
+    pts.forEach(function(q){
+      var b = el('button', 'oi');
+      b.type = 'button';
+      b.style.left = q.x + 'px';
+      b.style.top = (q.y + ofs) + 'px';
+      b.innerHTML = '<span class="oc">' + svg(q.p.icon, 22) + '</span><span class="ol"></span>';
+      b.querySelector('.ol').textContent = q.p.name;
+      b.setAttribute('aria-label', q.p.name + (q.p.sub ? ', ' + q.p.sub : ''));
+      b.addEventListener('click', function(){ onTile(q.p); });
+      box.appendChild(b);
+    });
+    root.appendChild(box);
+  }
+  var rzT = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzT);
+    rzT = setTimeout(function(){ if (state.theme === 'aydinlik') renderHome(); }, 150);
+  });
 
   function renderThemes(){
     var box = $('themes');
