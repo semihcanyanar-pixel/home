@@ -192,28 +192,32 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
 /* açılış */
 #splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
-.logo{position:relative;width:96px;height:96px;margin-bottom:20px}
-.logo .ring{position:absolute;inset:0;border-radius:24px;border:1.5px solid var(--logo);opacity:.5;animation:ring 2.2s ease-out infinite}
-.logo .face{position:absolute;inset:0;border-radius:24px;background:var(--logo);display:flex;align-items:center;justify-content:center}
+.logo{position:relative;width:96px;height:96px;margin-bottom:22px;animation:flt 3s ease-in-out infinite}
+.logo .ring{position:absolute;inset:0;border-radius:26px;border:1.5px solid var(--logo);opacity:.5;animation:ring 2.2s ease-out infinite}
+.logo .face{position:absolute;inset:0;border-radius:26px;background:var(--logo);display:flex;align-items:center;justify-content:center;animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
 .logo svg{stroke:var(--logofg)}
-.sname{font-size:36px;font-weight:700;letter-spacing:-0.02em;animation:rise .8s ease-out both}
-.bar{width:220px;height:4px;border-radius:2px;background:var(--seg);overflow:hidden;margin-top:84px}
-.bar i{display:block;height:100%;width:100%;background:var(--logo);transform-origin:left center;transform:scaleX(0);animation:fill 1.5s cubic-bezier(.5,0,.2,1) forwards}
-.sstat{font-size:13px;color:var(--muted);margin-top:16px;animation:pulse 1.6s ease-in-out infinite}
-@keyframes fill{to{transform:scaleX(1)}}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.sname{display:flex;font:800 46px/1.1 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;letter-spacing:-0.01em}
+.sname span{display:inline-block;color:transparent;background:linear-gradient(100deg,var(--text) 42%,var(--logo) 50%,var(--text) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:lt .6s cubic-bezier(.2,.9,.3,1.2) both,shine 1.5s ease-in-out infinite;animation-delay:var(--d),calc(var(--d) + .8s)}
+.wifi{margin-top:56px}
+.wifi path{fill:none;stroke:var(--logo);stroke-width:5;stroke-linecap:round;opacity:.15;animation:wf 1.5s ease-in-out infinite}
+.wifi path:nth-child(2){animation-delay:.25s}
+.wifi path:nth-child(3){animation-delay:.5s}
+.wifi circle{fill:var(--logo)}
+@keyframes lt{from{opacity:0;transform:translateY(22px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes shine{0%,35%{background-position:100% 0}80%,100%{background-position:0 0}}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes wf{0%,100%{opacity:.15}35%,55%{opacity:1}}
 @keyframes ring{0%{transform:scale(.92);opacity:.55}100%{transform:scale(1.55);opacity:0}}
-@media (prefers-reduced-motion:reduce){.bar i{animation-duration:.3s}.logo .ring,.sstat,.sname{animation:none}.tile:active,.rcard:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.logo,.logo .ring,.logo .face,.sname span,.wifi path{animation:none}.wifi path{opacity:1}.sname span{color:var(--text);background:none}.tile:active,.rcard:active{transform:none}}
 </style>
 </head>
 <body data-theme="apple" data-mode="acik">
 
 <div id="splash" role="status" aria-label="Yükleniyor">
   <div class="logo"><div class="ring"></div><div class="face"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></div></div>
-  <div class="sname">Home</div>
-  <div class="bar"><i></i></div>
-  <div class="sstat">Yükleniyor…</div>
+  <div class="sname" aria-hidden="true"><span style="--d:.25s">H</span><span style="--d:.33s">o</span><span style="--d:.41s">m</span><span style="--d:.49s">e</span></div>
+  <svg class="wifi" width="70" height="52" viewBox="0 0 70 52" aria-hidden="true"><path d="M6 20a40 40 0 0 1 58 0"/><path d="M17 31a25 25 0 0 1 36 0"/><path d="M27 41a11 11 0 0 1 16 0"/><circle cx="35" cy="48" r="3.5"/></svg>
 </div>
 
 <div class="wrap">
@@ -1173,7 +1177,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   if (seen) { sp.parentNode.removeChild(sp); }
   else {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(function(){ sp.classList.add('out'); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400); }, reduce ? 500 : 1700);
+    setTimeout(function(){ sp.classList.add('out'); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400); }, reduce ? 500 : 2300);
   }
 
   if ('serviceWorker' in navigator) {
