@@ -76,6 +76,9 @@ h1,h2,p{margin:0}
 .ttwig{position:absolute;height:3px;border-radius:2px;background:var(--gc);z-index:1}
 .tree .oi{transform:translate(-50%,-30px)}
 .tree .oc{width:60px;height:60px}
+.tree .oc{animation:tbr 3.6s ease-in-out infinite}
+@keyframes tbr{0%,100%{transform:scale(1);box-shadow:0 0 0 0 transparent}50%{transform:scale(1.09);box-shadow:0 0 14px 2px var(--gc)}}
+@media (prefers-reduced-motion:reduce){.tree .oc{animation:none}}
 .tree .oc svg{width:30px;height:30px}
 .tree .ol{font-size:13px;font-weight:600}
 .ttwig::after,.ttrunk::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--gc),0 0 14px 5px var(--gc);opacity:0;animation-delay:var(--dl,0s)}
@@ -825,6 +828,7 @@ html.sp-dark .stx span{animation-name:stlk}
         tw.style.setProperty('--dl', '-' + ((twn++ * 0.73) % 3.1).toFixed(2) + 's');
         box.appendChild(tw);
         var b = oBtn(p, true);
+        b.querySelector('.oc').style.animationDelay = '-' + ((twn * 0.85) % 3.6).toFixed(2) + 's';
         b.style.left = bx + 'px';
         b.style.top = cy + 'px';
         box.appendChild(b);
@@ -1491,7 +1495,7 @@ html.sp-dark .stx span{animation-name:stlk}
   $('nextTheme').addEventListener('click', function(){
     var i = 0; THEMES.forEach(function(t, k){ if (t.id === state.theme) i = k; });
     var t = THEMES[(i + 1) % THEMES.length];
-    state.theme = t.id; save(); applyTheme(); toast(t.name);
+    state.theme = t.id; save(); applyTheme();
   });
   $('openSettings').addEventListener('click', function(){ renderSettings(); document.body.classList.add('in-settings'); window.scrollTo(0, 0); });
   $('backHome').addEventListener('click', function(){ document.body.classList.remove('in-settings'); window.scrollTo(0, 0); });
