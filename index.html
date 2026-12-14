@@ -177,6 +177,14 @@ input.hr{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;h
 #accents input.hr::-webkit-slider-thumb{width:30px;height:30px}
 .hr.off::-webkit-slider-thumb{background:#8e8e93}
 .hr.off::-moz-range-thumb{background:#8e8e93}
+/* ---- Watch: gorunum (acik: renkli cam, koyu modlar: gece) ---- */
+body[data-theme=watch] .wg{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgba(128,128,128,.35);border:0}
+body[data-theme=watch][data-mode=acik] .wat{background:radial-gradient(90% 55% at 15% 20%,color-mix(in srgb,#378ADD 28%,transparent),transparent 70%),radial-gradient(80% 50% at 90% 75%,color-mix(in srgb,#7F77DD 28%,transparent),transparent 70%),radial-gradient(70% 45% at 20% 95%,color-mix(in srgb,#D85A30 20%,transparent),transparent 70%),var(--card)}
+body[data-theme=watch][data-mode=acik] .wb{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--gc) 55%,#fff);box-shadow:0 8px 20px -8px var(--gc),inset 0 1px 0 rgba(255,255,255,.8)}
+body[data-theme=watch]:not([data-mode=acik]) .wg{display:none}
+body[data-theme=watch]:not([data-mode=acik]) .wat{background:radial-gradient(120% 80% at 50% 38%,color-mix(in srgb,var(--accent) 22%,var(--bg)) 0,var(--bg) 62%,color-mix(in srgb,#000 55%,var(--bg)) 100%);box-shadow:inset 0 0 60px color-mix(in srgb,var(--accent) 18%,transparent)}
+body[data-theme=watch]:not([data-mode=acik]) .wb{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,.1) 22%,transparent 40%),radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--gc) 34%,var(--bg)),color-mix(in srgb,var(--gc) 14%,var(--bg)) 75%);border-color:color-mix(in srgb,var(--gc) 70%,#fff);box-shadow:0 0 18px -2px var(--gc),inset 0 -6px 12px rgba(0,0,0,.35)}
+body[data-theme=watch]:not([data-mode=acik]) .wb .i3 svg{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
 /* ton cubugu */
 .trow{margin-top:12px;gap:10px}
 .trow .tl{font-size:13px;font-weight:600;color:var(--muted);flex:none}
