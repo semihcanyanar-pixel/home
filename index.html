@@ -914,7 +914,7 @@ html.sp-dark .stx span{animation-name:stlk}
     function nat(r){ var c = lists[r.id].length; return c ? TITLE + (c - 1) * PITCH + NODE + PAD : 86; }
     var sums = {'-1': 0, '1': 0};
     KR_ROOMS.forEach(function(r){ r.h = nat(r); r.mn = r.h; sums[r.side] += r.h; });
-    var T = Math.max(sums['-1'], sums['1']);
+    var T = Math.max(sums['-1'], sums['1']) + 90;
     var tops = {'-1': 20, '1': 20}, fracs = {};
     ['-1', '1'].forEach(function(sd){
       var rs = KR_ROOMS.filter(function(r){ return String(r.side) === sd; }), acc = 0, f = [];
@@ -962,11 +962,10 @@ html.sp-dark .stx span{animation-name:stlk}
     });
     function pth(x, y){ return pathStr([C, [C0, y], [x + (x > C0 ? -XR : XR), y]]); }
     var paths = place.map(function(q){ return pth(q.x, q.y); });
-    place.forEach(function(q){ sv += '<rect class="kd" x="' + ((q.x < C0 ? Lx : Rx) - 3) + '" y="' + (q.y - 12) + '" width="6" height="24" style="fill:var(--card)"/>'; });
     sv += dotsSvg(paths, 2.8) + '</svg>';
     inner.innerHTML = sv;
     var svgEl = inner.firstChild;
-    var pEls = svgEl.querySelectorAll('path.dp'), dEls = svgEl.querySelectorAll('circle.cdot'), kEls = svgEl.querySelectorAll('rect.kd');
+    var pEls = svgEl.querySelectorAll('path.dp'), dEls = svgEl.querySelectorAll('circle.cdot');
     inner.appendChild(hubEl(C[0], C[1]));
     var lt = 0;
     function enterEdit(){ krEdit = true; box.classList.add('edit'); }
@@ -1012,7 +1011,6 @@ html.sp-dark .stx span{animation-name:stlk}
         var d = pth(q.x, q.y);
         pEls[k].setAttribute('d', d);
         var am = dEls[k].querySelector('animateMotion'); if (am) am.setAttribute('path', d);
-        kEls[k].setAttribute('x', (q.x < C0 ? Lx : Rx) - 3); kEls[k].setAttribute('y', q.y - 12);
       });
       function up(){
         clearTimeout(lt);
