@@ -821,13 +821,14 @@ body.still .rst .rsh{animation:none}
     allGroups().forEach(function(g){
       var list = vis.filter(function(p){ return p.g === g.id; });
       if (!list.length) return;
-      var sec = el('section', 'sec' + (state.col[g.id] ? ' col' : ''));
+      var fold = t === 'raflar';
+      var sec = el('section', 'sec' + (fold && state.col[g.id] ? ' col' : ''));
       sec.setAttribute('data-gc', g.c || 'gray');
       var h2 = el('h2', '', '');
       h2.appendChild(document.createTextNode(g.name));
       h2.setAttribute('data-n', list.length);
-      h2.appendChild(el('i', 'chv', '▾'));
-      h2.addEventListener('click', function(){
+      if (fold) h2.appendChild(el('i', 'chv', '▾'));
+      if (fold) h2.addEventListener('click', function(){
         var c = !sec.classList.contains('col');
         sec.classList.toggle('col', c);
         if (c) state.col[g.id] = true; else delete state.col[g.id];
