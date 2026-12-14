@@ -821,7 +821,7 @@ body.still .rst .rsh{animation:none}
     allGroups().forEach(function(g){
       var list = vis.filter(function(p){ return p.g === g.id; });
       if (!list.length) return;
-      var fold = t === 'raflar';
+      var fold = t !== 'raflar';
       var sec = el('section', 'sec' + (fold && state.col[g.id] ? ' col' : ''));
       sec.setAttribute('data-gc', g.c || 'gray');
       var h2 = el('h2', '', '');
