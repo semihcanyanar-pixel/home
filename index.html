@@ -110,6 +110,10 @@ h1,h2,p{margin:0}
 .kri .oi{width:72px!important}
 .kri .oi[data-gc] .oc,.cev .oi[data-gc] .oc{background:linear-gradient(var(--gcbg),var(--gcbg)),var(--bg)!important}
 .kri .oi .oc,.cev .oi .oc{background-color:var(--bg)}
+.cev .oi{width:92px;transform:translate(-50%,-30px)}
+.cev .oc{width:60px;height:60px}
+.cev .oc svg{width:30px;height:30px}
+.cev .ol{font-size:13px;font-weight:600}
 .kri{position:absolute;left:0;top:0;transform-origin:0 0}
 .kri .rl{font-size:11px;fill:var(--muted);font-family:inherit}
 .kr.nolab .ol{display:none}
@@ -872,8 +876,8 @@ html.sp-dark .stx span{animation-name:stlk}
   }
   function renderCevre(root){
     var items = ordered(), n = items.length, w = vwidth(), cx = w / 2, i, j, it;
-    var H = Math.max(540, 170 + n * 40), cy = H / 2, BW = 80, BH = 80, SH = 16;
-    var rxo = w / 2 - 44, ryo = H / 2 - 64, rxi = Math.max(76, rxo * 0.56), ryi = ryo * 0.5;
+    var H = Math.max(620, 190 + n * 46), cy = H / 2, BW = 92, BH = 98, SH = 16;
+    var rxo = w / 2 - 50, ryo = H / 2 - 76, rxi = Math.max(76, rxo * 0.56), ryi = ryo * 0.5;
     var ni = n <= 4 ? n : Math.max(3, Math.round(n * 0.38));
     var sector = Math.PI * 2 / ni, pts = [], kids = [];
     for (i = 0; i < ni; i++) kids.push([]);
@@ -903,12 +907,12 @@ html.sp-dark .stx span{animation-name:stlk}
             else { var mw = oy / 2 + 0.01; if (dy >= 0) { pts[i].y += mw; pts[j].y -= mw; } else { pts[i].y -= mw; pts[j].y += mw; } }
           }
         }
-        var hx = pts[i].x - cx, hy = pts[i].y + SH - cy, hox = 74 - Math.abs(hx), hoy = 76 - Math.abs(hy);
+        var hx = pts[i].x - cx, hy = pts[i].y + SH - cy, hox = 84 - Math.abs(hx), hoy = 92 - Math.abs(hy);
         if (hox > 0 && hoy > 0) {
           if (hox < hoy) pts[i].x += (hx >= 0 ? 1 : -1) * (hox + 0.01); else pts[i].y += (hy >= 0 ? 1 : -1) * (hoy + 0.01);
         }
         pts[i].x = Math.max(BW / 2 + 2, Math.min(w - BW / 2 - 2, pts[i].x));
-        pts[i].y = Math.max(27, Math.min(H - 58, pts[i].y));
+        pts[i].y = Math.max(34, Math.min(H - 72, pts[i].y));
       }
     }
     var box = el('div', 'cev');
