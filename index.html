@@ -319,8 +319,36 @@ html.sp-dark .stx span{animation-name:stlk}
 @keyframes sip{0%,70%,100%{opacity:var(--o,.55);transform:scale(1)}82%{opacity:1;transform:scale(1.15)}}
 @keyframes shp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.snet .sl,.snet .sic,.snet .shm{animation:none}.snet .sic{opacity:1}.snet .sdot{display:none}.stx span{animation:none;opacity:1;color:#000}.tile:active,.rcard:active{transform:none}}
+
+/* ---- apple home: canlı kartlar + ortak ---- */
+.sec h2{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.sec h2 .chv{order:3;margin-left:auto;font-style:normal;opacity:.5;font-size:14px;transition:transform .2s}
+.sec.col h2 .chv{transform:rotate(-90deg)}
+.sec.col .grid,.sec.col .shelf{display:none}
+[data-theme="apple"] .sec h2::before{content:"";width:5px;height:22px;border-radius:3px;background:var(--gc);box-shadow:0 0 10px var(--gc)}
+[data-theme="apple"] .sec h2::after{order:2;content:attr(data-n);font-size:12px;font-weight:700;color:var(--gcfg);background:var(--gcbg);min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 7px}
+[data-theme="apple"] .tile{position:relative;overflow:hidden;min-height:124px;background:linear-gradient(150deg,var(--gcbg) 0%,var(--card) 62%);border:1px solid color-mix(in srgb,var(--gc) 30%,transparent);box-shadow:0 6px 18px -8px color-mix(in srgb,var(--gc) 55%,transparent)!important}
+[data-theme="apple"] .tile::before{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--gc) 32%,transparent),transparent 70%);animation:alive 4s ease-in-out infinite;pointer-events:none}
+[data-theme="apple"] .tile::after{content:"";position:absolute;right:12px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--gc);animation:ping 2.4s ease-out infinite;pointer-events:none}
+[data-theme="apple"] .tile .ico{width:calc(44px * var(--bs,1));height:calc(44px * var(--bs,1));background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 85%,#fff),var(--gc));box-shadow:0 6px 14px -4px var(--gc);animation:bob 3.6s ease-in-out infinite}
+[data-theme="apple"] .tile .ico svg{stroke:#fff;width:calc(22px * var(--bs,1));height:calc(22px * var(--bs,1))}
+[data-theme="apple"] .tile:nth-child(2n) .ico{animation-delay:-1.2s}[data-theme="apple"] .tile:nth-child(3n) .ico{animation-delay:-2.2s}
+[data-theme="raflar"] .rcard .rc-i{width:calc(38px * var(--bs,1));height:calc(38px * var(--bs,1))}
+[data-theme="raflar"] .rcard .rc-i svg{width:calc(22px * var(--bs,1));height:calc(22px * var(--bs,1))}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.07)}}
+@keyframes alive{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gc) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+body.still .tile .ico,body.still .tile::before,body.still .tile::after{animation:none}
+@media (prefers-reduced-motion:reduce){.tile .ico,.tile::before,.tile::after{animation:none!important}}
+#sections.nolab .tile .ts,#sections.nolab .rcard .rs{display:none}
+#sections.nolab .tile .tn,#sections.nolab .rcard .rn{display:none}
+#sections.nolab .tile{min-height:84px;align-items:center;justify-content:center}#sections.nolab .rcard{align-items:center;justify-content:center}#sections.nolab .rcard{height:74px}
+#sections.sorting .tile,#sections.sorting .rcard{animation:kjig .3s ease-in-out infinite alternate;touch-action:none;-webkit-user-select:none;user-select:none}
+#sections.sorting .tile.drg,#sections.sorting .rcard.drg{animation:none;transform:scale(1.06);box-shadow:0 10px 26px rgba(0,0,0,.35)!important;z-index:5;opacity:.92}
+#sections.sorting .shelf{touch-action:none}
+#sections.sorting .ctl .kdone{display:flex}
+#sections.sorting .ctl .kedit{display:none}
 </style>
-</head>
 <body data-theme="apple" data-mode="acik">
 
 <div id="splash" role="status" aria-label="Yükleniyor"><svg class="snet" id="snet" viewBox="0 0 380 640" aria-hidden="true"></svg><div class="stx" id="stx" aria-hidden="true"></div></div>
@@ -535,11 +563,14 @@ html.sp-dark .stx span{animation-name:stlk}
     s.still = s.still === true;
     s.bsz = isFinite(s.bsz) ? Math.max(0.7, Math.min(1.4, +s.bsz)) : 1;
     var hd = {}, oldh = Array.isArray(s.khide) ? s.khide : null;
-    ['agac', 'cevre', 'kroki', 'watch'].forEach(function(t){
+    ['agac', 'cevre', 'kroki', 'watch', 'apple', 'raflar'].forEach(function(t){
       var a = s.hid && Array.isArray(s.hid[t]) ? s.hid[t] : (t === 'kroki' && oldh ? oldh : []);
       hd[t] = a.filter(function(x){ return typeof x === 'string'; });
     });
     s.hid = hd; delete s.khide;
+    var cl = {};
+    if (s.col && typeof s.col === 'object') Object.keys(s.col).forEach(function(k){ if (s.col[k] === true) cl[k] = true; });
+    s.col = cl;
     var kp = {};
     if (s.kpos && typeof s.kpos === 'object') Object.keys(s.kpos).forEach(function(k){ var o = s.kpos[k]; if (o && isFinite(o.x) && isFinite(o.y)) kp[k] = {x: +o.x, y: +o.y}; });
     s.kpos = kp;
@@ -668,20 +699,22 @@ html.sp-dark .stx span{animation-name:stlk}
     var b = el('button', 'tile');
     b.type = 'button';
     b.setAttribute('data-gc', gcolOf(p.g));
+    b.setAttribute('data-id', p.id);
     b.innerHTML = '<span class="ico">'+svg(p.icon, 20)+'</span><span><div class="tn"></div><div class="ts"></div></span>';
     b.querySelector('.tn').textContent = p.name;
     b.querySelector('.ts').textContent = p.sub;
-    b.addEventListener('click', function(){ onTile(p); });
+    b.addEventListener('click', function(){ if (sortMode) return; onTile(p); });
     return b;
   }
   function shelfCard(p){
     var b = el('button', 'rcard');
     b.type = 'button';
     b.setAttribute('data-gc', gcolOf(p.g));
+    b.setAttribute('data-id', p.id);
     b.innerHTML = '<span class="rc-i">'+svg(p.icon, 22)+'</span><span><div class="rn"></div><div class="rs"></div></span>';
     b.querySelector('.rn').textContent = p.name;
     b.querySelector('.rs').textContent = p.sub;
-    b.addEventListener('click', function(){ onTile(p); });
+    b.addEventListener('click', function(){ if (sortMode) return; onTile(p); });
     return b;
   }
   function renderHome(){
@@ -689,6 +722,7 @@ html.sp-dark .stx span{animation-name:stlk}
     if (state.theme !== 'kroki') krEdit = false;
     var root = $('sections');
     root.innerHTML = '';
+    if (state.theme !== 'apple' && state.theme !== 'raflar') { sortMode = false; root.classList.remove('nolab', 'sorting'); }
     if (!state.items.length) {
       root.appendChild(el('p', 'note', 'Henüz ürün yok. Ayarlar bölümünden ürün ekleyebilirsiniz.'));
       return;
@@ -698,24 +732,79 @@ html.sp-dark .stx span{animation-name:stlk}
     if (t === 'cevre') { renderCevre(root); return; }
     if (t === 'kroki') { renderKroki(root); return; }
     if (t === 'watch') { renderWatch(root); return; }
+    var vis = visOf(t, state.items);
+    root.classList.toggle('nolab', state.alab === false);
+    root.classList.toggle('sorting', sortMode);
     allGroups().forEach(function(g){
-      var list = state.items.filter(function(p){ return p.g === g.id; });
+      var list = vis.filter(function(p){ return p.g === g.id; });
       if (!list.length) return;
-      var sec = el('section', 'sec');
+      var sec = el('section', 'sec' + (state.col[g.id] ? ' col' : ''));
       sec.setAttribute('data-gc', g.c || 'gray');
-      sec.appendChild(el('h2', '', ''));
-      sec.firstChild.textContent = g.name;
+      var h2 = el('h2', '', '');
+      h2.appendChild(document.createTextNode(g.name));
+      h2.setAttribute('data-n', list.length);
+      h2.appendChild(el('i', 'chv', '▾'));
+      h2.addEventListener('click', function(){
+        var c = !sec.classList.contains('col');
+        sec.classList.toggle('col', c);
+        if (c) state.col[g.id] = true; else delete state.col[g.id];
+        save();
+      });
+      sec.appendChild(h2);
+      var cont;
       if (t === 'raflar') {
-        var sh = el('div', 'shelf');
-        list.forEach(function(p){ sh.appendChild(shelfCard(p)); });
-        sec.appendChild(sh);
+        cont = el('div', 'shelf');
+        list.forEach(function(p){ cont.appendChild(shelfCard(p)); });
       } else {
-        var grid = el('div', 'grid');
-        list.forEach(function(p){ grid.appendChild(tileBtn(p)); });
-        sec.appendChild(grid);
+        cont = el('div', 'grid');
+        list.forEach(function(p){ cont.appendChild(tileBtn(p)); });
       }
+      attachSort(cont);
+      sec.appendChild(cont);
       root.appendChild(sec);
     });
+    var ctl = el('div', 'ctl');
+    viewCtl(ctl, {theme: t, box: root, names: {get: function(){ return state.alab !== false; }, set: function(v){ state.alab = v; }}, edit: function(){ sortMode = true; renderHome(); }, editLabel: 'Sırala (sürükle)'});
+    var sd = el('button', 'krt kdone', '<span>Bitti</span>'); sd.type = 'button'; sd.setAttribute('aria-label', 'Sıralamayı bitir');
+    sd.addEventListener('click', function(){ sortMode = false; renderHome(); });
+    ctl.appendChild(sd);
+    root.appendChild(ctl);
+  }
+
+  var sortMode = false;
+  function attachSort(cont){
+    var cur = null, moved = false;
+    cont.addEventListener('pointerdown', function(e){
+      if (!sortMode) return;
+      var c = e.target.closest ? e.target.closest('.tile,.rcard') : null;
+      if (!c || c.parentNode !== cont) return;
+      cur = c; moved = false;
+      try { c.setPointerCapture(e.pointerId); } catch (x) {}
+      c.classList.add('drg'); e.preventDefault();
+    });
+    cont.addEventListener('pointermove', function(e){
+      if (!cur) return;
+      var t = document.elementFromPoint(e.clientX, e.clientY);
+      var o = t && t.closest ? t.closest('.tile,.rcard') : null;
+      if (!o || o === cur || o.parentNode !== cont) return;
+      var kids = Array.prototype.slice.call(cont.children);
+      if (kids.indexOf(cur) < kids.indexOf(o)) cont.insertBefore(cur, o.nextSibling); else cont.insertBefore(cur, o);
+      moved = true;
+    });
+    function end(){
+      if (!cur) return;
+      cur.classList.remove('drg'); cur = null;
+      if (!moved) return;
+      var ids = Array.prototype.map.call(cont.children, function(c){ return c.getAttribute('data-id'); });
+      var slots = [];
+      state.items.forEach(function(p, i){ if (ids.indexOf(p.id) >= 0) slots.push(i); });
+      var byId = {}; state.items.forEach(function(p){ byId[p.id] = p; });
+      slots.forEach(function(si, k){ state.items[si] = byId[ids[k]]; });
+      save();
+    }
+    cont.addEventListener('pointerup', end);
+    cont.addEventListener('pointercancel', end);
+    cont.addEventListener('contextmenu', function(e){ if (sortMode) e.preventDefault(); });
   }
 
   var wZoom = 1;
@@ -862,7 +951,7 @@ html.sp-dark .stx span{animation-name:stlk}
     pn.appendChild(sr);
     tgl('Hareketli', !state.still, function(v){ state.still = !v; save(); document.body.classList.toggle('still', state.still); });
     act('Uygulama ekle / çıkar', function(){ openKList(o.theme); });
-    if (o.edit) act('Yerleşimi düzenle', o.edit);
+    if (o.edit) act(o.editLabel || 'Yerleşimi düzenle', o.edit);
     host.appendChild(pn);
     var bt = el('button', 'krt kedit', ICO_ED); bt.type = 'button'; bt.setAttribute('aria-label', 'Düzenle');
     bt.addEventListener('click', function(e){ e.stopPropagation(); pn.classList.toggle('open'); });
