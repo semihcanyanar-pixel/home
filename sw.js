@@ -1,4 +1,4 @@
-var CACHE = 'home-v34';
+var CACHE = 'home-v35';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
