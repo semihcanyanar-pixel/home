@@ -115,6 +115,7 @@ input.hr{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;h
 .wat{position:relative;width:100%;margin-top:10px;border-radius:22px;background:var(--card);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .wb{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;padding:0;border:1.5px solid var(--gc,var(--border));background:var(--gcbg,var(--bg));display:flex;align-items:center;justify-content:center;will-change:transform;cursor:pointer}
 .wb svg{stroke:var(--gcfg,var(--accent));pointer-events:none}
+.wg{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(128,128,128,.10);border:1.5px solid rgba(128,128,128,.16);pointer-events:none}
 .wnm{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none}
 .wnm b{display:block;font-size:16px;font-weight:600;color:var(--text)}
 .wnm small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
@@ -633,6 +634,8 @@ html.sp-dark .stx span{animation-name:stlk}
     box.style.height = h + 'px';
     var cx = w / 2, cy = (h - 40) / 2, RAD = Math.min(w, h - 40) / 2 * 1.05;
     var nm = el('div', 'wnm', '<b></b><small></small>');
+    var gpos = cells.slice(n, n + 34).map(function(c){ return {x: P * (c.q + c.r / 2), y: P * 1.12 * c.r}; });
+    var gels = gpos.map(function(){ var g = el('div', 'wg'); box.appendChild(g); return g; });
     var els = pos.map(function(o){
       var b = el('button', 'wb', svg(o.p.icon, 34));
       b.type = 'button';
@@ -652,6 +655,12 @@ html.sp-dark .stx span{animation-name:stlk}
         els[i].style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
         els[i].style.opacity = Math.max(0.3, 1.1 - d * 0.5).toFixed(2);
         if (d < bd) { bd = d; best = i; }
+      });
+      gpos.forEach(function(o, i){
+        var x = cx + o.x + ox, y = cy + o.y + oy, d = Math.sqrt(Math.pow((x - cx) / (w / 2), 2) + Math.pow((y - cy) / ((h - 40) / 2), 2)) * 0.95;
+        var s = Math.max(0.34, 1.2 - d * 0.78);
+        gels[i].style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+        gels[i].style.opacity = Math.max(0.2, 0.9 - d * 0.5).toFixed(2);
       });
       var bp = pos[best].p, g = findBy(allGroups(), bp.g);
       nm.firstChild.textContent = bp.name;
