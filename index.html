@@ -167,6 +167,7 @@ body.still .cl circle.cdot,body.still .ttwig::after,body.still .ttrunk::after{di
 .kchk.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 .krs{margin-top:14px;justify-content:center;color:var(--accent);background:var(--card);border-radius:16px;border-top:0}
 @media (prefers-reduced-motion:reduce){.cl path{animation:none}.cl circle.cdot{display:none}.chub i{animation:none}.cev .oc,.kri .oc{animation:none}}
+.bkp{padding:16px}
 /* renk cubugu */
 .hrow{display:flex;align-items:center;gap:14px}
 .hrow .sw{flex:none}
@@ -464,6 +465,15 @@ body.still .rst .rsh{animation:none}
     <div class="group" id="prodList"></div>
     <div class="btns"><button class="btn pri" id="addProd" type="button">+ Ürün ekle</button></div>
     <button class="link" id="resetProd" type="button" style="margin-top:6px">Varsayılanları geri yükle</button>
+    <div class="lab">Yedek</div>
+    <div class="group bkp">
+      <p class="khint" style="margin:0 0 12px">Ayarların, ürünlerin ve kısayolların yalnızca bu cihazda saklanır. Ana ekran ikonunu silersen hepsi gider. Önce yedeği kopyalayıp bir yere (Notlar gibi) yapıştır.</p>
+      <div class="btns" style="margin-top:0"><button class="btn" id="bkCopy" type="button">Yedeği kopyala</button><button class="btn" id="bkOpen" type="button">Yedekten geri yükle</button></div>
+      <div id="bkBox" hidden style="margin-top:12px"><textarea id="bkText" rows="5" placeholder="Yedek metnini buraya yapıştır" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:10px;font:13px ui-monospace,monospace"></textarea>
+        <div class="btns" style="margin-top:8px"><button class="btn" id="bkNo" type="button">Vazgeç</button><button class="btn pri" id="bkYes" type="button">Geri yükle</button></div></div>
+      <button class="link" id="fillHints" type="button" style="margin-top:10px">Önerilen kısayol adlarını doldur</button>
+      <p class="hint" id="fillInfo" style="margin-top:0"></p>
+    </div>
   </section>
 </div>
 
@@ -1942,6 +1952,28 @@ body.still .rst .rsh{animation:none}
     state.items = cloneDefaults();
     refresh();
     toast('Varsayılanlar geri yüklendi.');
+  });
+  $('bkCopy').addEventListener('click', function(){
+    var txt = JSON.stringify(state);
+    function fb(){ var t = $('bkText'); $('bkBox').hidden = false; t.value = txt; t.focus(); t.select(); toast('Kopyalanamadı, metni elle kopyala.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast('Yedek kopyalandı. Notlar\'a yapıştır.'); }, fb);
+    else fb();
+  });
+  $('bkOpen').addEventListener('click', function(){ $('bkBox').hidden = false; $('bkText').value = ''; $('bkText').focus(); });
+  $('bkNo').addEventListener('click', function(){ $('bkBox').hidden = true; });
+  $('bkYes').addEventListener('click', function(){
+    var d = null;
+    try { d = JSON.parse($('bkText').value.trim()); } catch (e) {}
+    if (!d || typeof d !== 'object' || !Array.isArray(d.items) || !Array.isArray(d.groups)) { toast('Yedek metni geçerli değil.'); return; }
+    if (!window.confirm('Mevcut ayarlar yedektekiyle değişsin mi?')) return;
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { toast('Kaydedilemedi.'); return; }
+    location.reload();
+  });
+  $('fillHints').addEventListener('click', function(){
+    var n = 0;
+    state.items.forEach(function(p){ if (p.hint && !(state.links[p.id] && state.links[p.id].value)) { state.links[p.id] = {type: 'shortcut', value: p.hint}; n++; } });
+    save(); renderList();
+    $('fillInfo').textContent = n ? n + ' ürüne önerilen kısayol adı yazıldı. Kısayolları bu adlarla oluşturduysan çalışır.' : 'Doldurulacak boş ürün yok.';
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAny(); });
 
