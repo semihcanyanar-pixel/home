@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{if(sessionStorage.getItem('home.splash')!=='1'){var c=' sp-on';try{if((JSON.parse(localStorage.getItem('home.v1'))||{}).mode==='koyu')c+=' sp-dark';}catch(e){}document.documentElement.className+=c;}}catch(e){}</script>
+<script>try{if(sessionStorage.getItem('home.splash')!=='1'){var c=' sp-on';try{var q=JSON.parse(localStorage.getItem('home.v1'))||{};if(q.mode==='koyu')c+=' sp-dark';else if((q.mode==='okyanus'||q.mode==='gunbatimi')&&q.spc&&q.spc[q.mode]===true)c+=' sp-dark sp-'+q.mode;}catch(e){}document.documentElement.className+=c;}}catch(e){}</script>
 <title>Home</title>
 <meta name="theme-color" content="#f2f2f7" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -312,6 +312,13 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
 html.sp-on,html.sp-on body{background:#fff}
 html.sp-dark,html.sp-dark body{background:#000!important}
 html.sp-dark #splash{background:#000}
+html.sp-okyanus,html.sp-okyanus body{background:#0a1b2b!important}html.sp-okyanus #splash{background:#0a1b2b}
+html.sp-gunbatimi,html.sp-gunbatimi body{background:#22121a!important}html.sp-gunbatimi #splash{background:#22121a}
+.spq{margin:12px 2px 0;padding:12px 14px;border-radius:14px;background:var(--card);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spq[hidden]{display:none}
+.spq span{flex:1 1 100%;font-size:14px;font-weight:600}
+.spq button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.spq button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 html.sp-dark .snet .sl{stroke:#fff;stroke-width:1.5;opacity:.5}
 html.sp-dark .snet .sl2{stroke-width:1.2;opacity:.26}
 html.sp-dark .snet .sdot{fill:#fff;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
@@ -444,6 +451,7 @@ body.still .rst .rsh{animation:none}
     <div class="themes" id="themes"></div>
     <div class="lab">Renk</div>
     <div class="modes" id="modes"></div>
+    <div class="spq" id="spq" hidden></div>
     <div class="lab">Vurgu rengi</div>
     <div class="swrow" id="accents"></div>
     <div class="hrow trow" id="accents2"></div>
@@ -633,12 +641,14 @@ body.still .rst .rsh{animation:none}
     if (!s.groups.length) s.groups = cloneGroups();
     s.groups.forEach(function(g, i){ if (!findBy(GCOLS, g.c) && !/^(h\d{1,3}(t\d{1,3})?|g\d{1,3})$/.test(g.c)) g.c = GCOLS[i % GCOLS.length].id; });
     if (typeof s.accent !== 'string' || (s.accent !== '' && !findBy(ACCENTS, s.accent) && !/^(h\d{1,3}(t\d{1,3})?|g\d{1,3})$/.test(s.accent))) s.accent = '';
+    var so = s.spc && typeof s.spc === 'object' ? s.spc : null;
     var vsn = {}, obz = isFinite(s.bsz) ? Math.max(0.7, Math.min(1.4, +s.bsz)) : 1, ost = s.still === true;
     ['apple', 'raflar', 'agac', 'cevre', 'kroki', 'watch'].forEach(function(t){
       var o = s.vs && s.vs[t] ? s.vs[t] : {};
       var dn = t === 'watch' ? s.wn === true : (t === 'kroki' ? s.klab !== false : s.alab !== false);
       vsn[t] = {names: typeof o.names === 'boolean' ? o.names : dn, bsz: isFinite(o.bsz) ? Math.max(0.7, Math.min(1.4, +o.bsz)) : obz, still: typeof o.still === 'boolean' ? o.still : ost, m3d: typeof o.m3d === 'boolean' ? o.m3d : t === 'raflar', ms: ['cerceve','zemin','sade'].indexOf(o.ms) >= 0 ? o.ms : (t === 'raflar' ? 'zemin' : 'cerceve')};
     });
+    s.spc = {}; ['okyanus', 'gunbatimi'].forEach(function(m){ if (so && so[m] === true) s.spc[m] = true; else if (so && so[m] === false) s.spc[m] = false; });
     s.vs = vsn; delete s.klab; delete s.wn; delete s.alab; delete s.still; delete s.bsz;
     var hd = {}, oldh = Array.isArray(s.khide) ? s.khide : null;
     ['agac', 'cevre', 'kroki', 'watch', 'apple', 'raflar'].forEach(function(t){
@@ -1522,6 +1532,16 @@ body.still .rst .rsh{animation:none}
         box.appendChild(b);
       });
     });
+    var q = $('spq'), m0 = findBy(MODES, state.mode), ask = state.mode === 'okyanus' || state.mode === 'gunbatimi';
+    q.hidden = !ask;
+    if (!ask) return;
+    q.innerHTML = '<span></span><button type="button">Evet</button><button type="button">Hayır</button>';
+    q.firstChild.textContent = 'Açılış ekranı da ' + m0.name + ' renginde olsun mu?';
+    var yes = q.children[1], no = q.children[2], cur = state.spc[state.mode];
+    yes.setAttribute('aria-pressed', cur === true ? 'true' : 'false');
+    no.setAttribute('aria-pressed', cur === false ? 'true' : 'false');
+    yes.addEventListener('click', function(){ state.spc[state.mode] = true; save(); renderModes(); });
+    no.addEventListener('click', function(){ state.spc[state.mode] = false; save(); renderModes(); });
   }
   function renderModes(){
     var box = $('modes');
@@ -1961,7 +1981,7 @@ body.still .rst .rsh{animation:none}
   var sp = $('splash');
   var seen = false;
   try { seen = sessionStorage.getItem('home.splash') === '1'; sessionStorage.setItem('home.splash', '1'); } catch (e) {}
-  function spOff(){ document.documentElement.classList.remove('sp-on'); document.documentElement.classList.remove('sp-dark'); }
+  function spOff(){ document.documentElement.classList.remove('sp-on'); document.documentElement.classList.remove('sp-dark'); document.documentElement.classList.remove('sp-okyanus'); document.documentElement.classList.remove('sp-gunbatimi'); }
   if (seen) { sp.parentNode.removeChild(sp); spOff(); }
   else {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
