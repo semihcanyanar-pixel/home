@@ -102,6 +102,11 @@ h1,h2,p{margin:0}
 .krt.kdone{display:none}
 .kr.edit .krt.kdone{display:flex}
 .kr.edit .krt.kaa{display:none}
+.kh{display:none;position:absolute;z-index:7;align-items:center;justify-content:center;background:var(--accent);border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.35);touch-action:none;transform:translate(-50%,-50%)}
+.kh b{display:block;background:var(--onaccent);border-radius:2px;opacity:.9}
+.kh-h{width:58px;height:24px}.kh-h b{width:26px;height:3px}
+.kh-v{width:24px;height:58px}.kh-v b{width:3px;height:26px}
+.kr.edit .kh{display:flex}
 .kb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kx{display:none;position:absolute;left:calc(50% - 31px);top:-7px;width:22px;height:22px;border-radius:50%;background:#ff3b30;color:#fff;align-items:center;justify-content:center;z-index:6;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .kr.edit .kx{display:flex}
@@ -475,6 +480,11 @@ html.sp-dark .stx span{animation-name:stlk}
     var kp = {};
     if (s.kpos && typeof s.kpos === 'object') Object.keys(s.kpos).forEach(function(k){ var o = s.kpos[k]; if (o && isFinite(o.x) && isFinite(o.y)) kp[k] = {x: +o.x, y: +o.y}; });
     s.kpos = kp;
+    var kg = s.kgeo && typeof s.kgeo === 'object' ? s.kgeo : {};
+    var gl = isFinite(kg.l) ? Math.max(150, Math.min(200, +kg.l)) : 170, gr = isFinite(kg.r) ? Math.max(gl + 30, Math.min(230, +kg.r)) : 210;
+    var gh = {};
+    ['-1', '1'].forEach(function(sd){ var a = kg.h && kg.h[sd]; if (Array.isArray(a) && a.length === 2 && a.every(function(v){ return isFinite(v) && v > 0 && v < 1; }) && a[0] < a[1]) gh[sd] = [+a[0], +a[1]]; });
+    s.kgeo = {l: gl, r: gr, h: gh};
     if (!Array.isArray(s.items)) s.items = cloneDefaults();
     s.items = s.items.filter(function(p){ return p && typeof p.id === 'string' && typeof p.name === 'string'; }).map(function(p){
       if (!ICONS[p.icon]) p.icon = 'app';
@@ -891,7 +901,7 @@ html.sp-dark .stx span{animation-name:stlk}
     save();
   }
   function renderKroki(root){
-    var all = ordered(), w = vwidth(), lists = {}, rest = [], C0 = 190;
+    var all = ordered(), w = vwidth(), lists = {}, rest = [], G = state.kgeo, Lx = G.l, Rx = G.r, C0 = (Lx + Rx) / 2, MINH = 74;
     var PITCH = 56, TITLE = 26, NODE = 76, PAD = 8, XR = 26;
     KR_ROOMS.forEach(function(r){ lists[r.id] = []; });
     all.forEach(function(p){ if (KR_MAP[p.id] && lists[KR_MAP[p.id]]) lists[KR_MAP[p.id]].push(p); else rest.push(p); });
@@ -902,13 +912,19 @@ html.sp-dark .stx span{animation-name:stlk}
     });
     function nat(r){ var c = lists[r.id].length; return c ? TITLE + (c - 1) * PITCH + NODE + PAD : 86; }
     var sums = {'-1': 0, '1': 0};
-    KR_ROOMS.forEach(function(r){ r.h = nat(r); sums[r.side] += r.h; });
+    KR_ROOMS.forEach(function(r){ r.h = nat(r); r.mn = r.h; sums[r.side] += r.h; });
     var T = Math.max(sums['-1'], sums['1']);
-    var tops = {'-1': 20, '1': 20};
+    var tops = {'-1': 20, '1': 20}, fracs = {};
+    ['-1', '1'].forEach(function(sd){
+      var rs = KR_ROOMS.filter(function(r){ return String(r.side) === sd; }), acc = 0, f = [];
+      rs.forEach(function(r, i){ r.h = r.h * T / sums[sd]; acc += r.h; if (i < rs.length - 1) f.push(acc / T); });
+      fracs[sd] = G.h[sd] ? G.h[sd].slice() : f;
+      rs.forEach(function(r, i){ var a = i ? fracs[sd][i - 1] : 0, b = i < rs.length - 1 ? fracs[sd][i] : 1; r.h = (b - a) * T; });
+    });
     KR_ROOMS.forEach(function(r){
-      r.h = r.h * T / sums[r.side];
       r.top = tops[r.side]; tops[r.side] += r.h;
-      r.x0 = r.side < 0 ? 20 : 210;
+      r.x0 = r.side < 0 ? 20 : Rx;
+      r.w = r.side < 0 ? Lx - 20 : 360 - Rx;
     });
     var H = T + 40, C = [C0, H / 2];
     var sc = Math.min(1, w / 380), show = state.klab !== false;
@@ -923,7 +939,9 @@ html.sp-dark .stx span{animation-name:stlk}
           var span = r.h - TITLE - NODE - PAD, step = c > 1 ? Math.max(PITCH, span / (c - 1)) : 0;
           y = r.top + TITLE + 23 + (c > 1 ? k * step : span / 2);
           var near = (k % 2 === 1) === (r.side < 0);
-          x = r.side < 0 ? (near ? r.x0 + 110 : r.x0 + 38) : (near ? r.x0 + 40 : r.x0 + 112);
+          var x1 = r.x0 + r.w;
+          if (r.side < 0) { var fx = r.x0 + 38; x = near ? Math.max(fx + 30, x1 - 60) : fx; }
+          else { var fx2 = x1 - 38; x = near ? Math.min(fx2 - 30, r.x0 + 40) : fx2; }
           k++;
         }
         place.push({p: p, x: x, y: y});
@@ -938,12 +956,12 @@ html.sp-dark .stx span{animation-name:stlk}
     var sv = '<svg class="cl" width="380" height="' + H + '" viewBox="0 0 380 ' + H + '" aria-hidden="true">';
     sv += '<rect x="12" y="12" width="356" height="' + (H - 24) + '" rx="12" style="fill:var(--card);stroke:var(--muted)" stroke-width="3" opacity="0.9"/>';
     KR_ROOMS.forEach(function(r){
-      sv += '<rect x="' + r.x0 + '" y="' + r.top + '" width="150" height="' + r.h + '" style="fill:var(--bg);stroke:var(--muted)" stroke-width="2.5" opacity="0.85"/>';
-      sv += '<text class="rl" x="' + (r.x0 + 142) + '" y="' + (r.top + 17) + '" text-anchor="end">' + r.n + '</text>';
+      sv += '<rect x="' + r.x0 + '" y="' + r.top + '" width="' + r.w + '" height="' + r.h + '" style="fill:var(--bg);stroke:var(--muted)" stroke-width="2.5" opacity="0.85"/>';
+      sv += '<text class="rl" x="' + (r.x0 + r.w - 8) + '" y="' + (r.top + 17) + '" text-anchor="end">' + r.n + '</text>';
     });
     function pth(x, y){ return pathStr([C, [C0, y], [x + (x > C0 ? -XR : XR), y]]); }
     var paths = place.map(function(q){ return pth(q.x, q.y); });
-    place.forEach(function(q){ sv += '<rect class="kd" x="' + ((q.x < C0 ? 170 : 210) - 3) + '" y="' + (q.y - 12) + '" width="6" height="24" style="fill:var(--card)"/>'; });
+    place.forEach(function(q){ sv += '<rect class="kd" x="' + ((q.x < C0 ? Lx : Rx) - 3) + '" y="' + (q.y - 12) + '" width="6" height="24" style="fill:var(--card)"/>'; });
     sv += dotsSvg(paths, 2.8) + '</svg>';
     inner.innerHTML = sv;
     var svgEl = inner.firstChild;
@@ -993,7 +1011,7 @@ html.sp-dark .stx span{animation-name:stlk}
         var d = pth(q.x, q.y);
         pEls[k].setAttribute('d', d);
         var am = dEls[k].querySelector('animateMotion'); if (am) am.setAttribute('path', d);
-        kEls[k].setAttribute('x', (q.x < C0 ? 170 : 210) - 3); kEls[k].setAttribute('y', q.y - 12);
+        kEls[k].setAttribute('x', (q.x < C0 ? Lx : Rx) - 3); kEls[k].setAttribute('y', q.y - 12);
       });
       function up(){
         clearTimeout(lt);
@@ -1003,6 +1021,41 @@ html.sp-dark .stx span{animation-name:stlk}
       b.addEventListener('pointerup', up);
       b.addEventListener('pointercancel', function(){ clearTimeout(lt); drag = false; ready = false; });
       inner.appendChild(b);
+    });
+    function sched(){ if (sched.f) return; sched.f = requestAnimationFrame(function(){ sched.f = 0; renderHome(); }); }
+    function startDrag(e, onMove){
+      e.stopPropagation(); e.preventDefault();
+      var sx = e.clientX, sy = e.clientY;
+      function mv(ev){ onMove((ev.clientX - sx) / sc, (ev.clientY - sy) / sc); sched(); }
+      function end(){ document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end); save(); }
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    }
+    ['-1', '1'].forEach(function(sd){
+      var rs = KR_ROOMS.filter(function(r){ return String(r.side) === sd; });
+      [0, 1].forEach(function(i){
+        var r2 = rs[i + 1], hd = el('i', 'kh kh-h', '<b></b>');
+        hd.style.left = (r2.x0 + r2.w / 2) + 'px'; hd.style.top = r2.top + 'px';
+        hd.addEventListener('pointerdown', function(e){
+          var snap = fracs[sd].slice(), lo = (i ? snap[i - 1] : 0) + rs[i].mn / T, hi = (i < 1 ? snap[i + 1] : 1) - rs[i + 1].mn / T;
+          startDrag(e, function(dx, dy){
+            var f = snap.slice(); f[i] = Math.max(lo, Math.min(hi, snap[i] + dy / T));
+            G.h[sd] = f;
+          });
+        });
+        inner.appendChild(hd);
+      });
+    });
+    [['l', H * 0.22], ['r', H * 0.78]].forEach(function(a){
+      var key = a[0], vd = el('i', 'kh kh-v', '<b></b>');
+      vd.style.left = (key === 'l' ? Lx : Rx) + 'px'; vd.style.top = a[1] + 'px';
+      vd.addEventListener('pointerdown', function(e){
+        var s0 = G[key];
+        startDrag(e, function(dx){
+          var v = s0 + dx;
+          if (key === 'l') G.l = Math.max(150, Math.min(Math.min(200, G.r - 30), v)); else G.r = Math.max(G.l + 30, Math.min(230, v));
+        });
+      });
+      inner.appendChild(vd);
     });
     box.appendChild(inner);
     var ctl = el('div', 'krc', '');
@@ -1394,7 +1447,7 @@ html.sp-dark .stx span{animation-name:stlk}
   $('shEdit').addEventListener('click', function(){ if (!cur) return; var id2 = cur.id; closeSheet(); openProd(id2); });
   $('sheetBg').addEventListener('click', closeAny);
   $('kClose').addEventListener('click', closeKList);
-  $('kReset').addEventListener('click', function(){ state.kpos = {}; save(); renderHome(); toast('Yerleşim varsayılana döndü.'); });
+  $('kReset').addEventListener('click', function(){ state.kpos = {}; state.kgeo = {l: 170, r: 210, h: {}}; save(); renderHome(); toast('Yerleşim varsayılana döndü.'); });
   $('shTest').addEventListener('click', function(){ if (cur) launch(sheetCfg(), cur); });
   $('shSave').addEventListener('click', function(){
     var c = sheetCfg();
