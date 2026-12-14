@@ -30,6 +30,7 @@ button{font-family:inherit;color:inherit}
 h1,h2,p{margin:0}
 .wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 40px)}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tbtns{display:flex;gap:10px}
 .top h1{font-size:34px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
 .date{font-size:13px;color:var(--muted);margin-top:4px}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
@@ -278,7 +279,8 @@ html.sp-dark .stx span{animation-name:stlk}
   <main id="home">
     <div class="top">
       <div><h1>Home</h1><div class="date" id="date"></div></div>
-      <button class="iconbtn" id="openSettings" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+      <div class="tbtns"><button class="iconbtn" id="nextTheme" aria-label="Sonraki tema"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+      <button class="iconbtn" id="openSettings" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
     </div>
     <div id="sections"></div>
     <p class="note">Bir ürüne ilk dokunuşta, açılacak uygulamayı bağlamanız istenir. Ürünler ve bağlantılar bu cihazda saklanır.</p>
@@ -1468,6 +1470,11 @@ html.sp-dark .stx span{animation-name:stlk}
   }
 
   /* ---- olaylar ---- */
+  $('nextTheme').addEventListener('click', function(){
+    var i = 0; THEMES.forEach(function(t, k){ if (t.id === state.theme) i = k; });
+    var t = THEMES[(i + 1) % THEMES.length];
+    state.theme = t.id; save(); applyTheme(); toast(t.name);
+  });
   $('openSettings').addEventListener('click', function(){ renderSettings(); document.body.classList.add('in-settings'); window.scrollTo(0, 0); });
   $('backHome').addEventListener('click', function(){ document.body.classList.remove('in-settings'); window.scrollTo(0, 0); });
   $('tpShortcut').addEventListener('click', function(){ setType('shortcut'); });
