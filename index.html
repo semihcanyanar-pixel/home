@@ -375,11 +375,24 @@ body.m3d .oc .i3 svg,body.m3d .wb .i3 svg{width:86%!important;height:86%!importa
 body.m3d[data-theme=apple] .tile .ico:has(.i3){background:none;box-shadow:none;width:calc(60px * var(--bs,1));height:calc(60px * var(--bs,1))}
 body.m3d[data-theme=apple] .tile .ico .i3 svg{width:100%!important;height:100%!important}
 body.m3d[data-theme=raflar] .rst{height:calc(84px * var(--bs,1) + 2px)}
-body.m3d[data-theme=raflar] .rst .rc-i:has(.i3){background:none!important;box-shadow:none!important;width:calc(84px * var(--bs,1))!important;height:calc(84px * var(--bs,1))!important;margin-top:-6px;border-radius:0!important}
-body.m3d[data-theme=raflar] .rst .rc-i:has(.i3) .i3 svg{width:100%!important;height:100%!important}
-body.m3d[data-theme=raflar] .rst .rc-i:not(:has(.i3)){margin-top:calc(34px * var(--bs,1))}
+body.m3d[data-theme=raflar] .rst .rc-i:has(.i3){width:calc(70px * var(--bs,1))!important;height:calc(70px * var(--bs,1))!important;margin-top:6px}
+body.m3d[data-theme=raflar] .rst .rc-i:has(.i3) .i3 svg{width:80%!important;height:80%!important}
+body.m3d[data-theme=raflar] .rst .rc-i:not(:has(.i3)){margin-top:calc(16px * var(--bs,1))}
+body.m3d[data-theme=raflar][data-ms=zemin] .rst .rc-i:not(:has(.i3)){margin-top:calc(34px * var(--bs,1))}
+body.m3d[data-theme=raflar]:not([data-ms=cerceve]) .rst .rc-i:has(.i3){background:none!important;box-shadow:none!important;width:calc(84px * var(--bs,1))!important;height:calc(84px * var(--bs,1))!important;margin-top:-6px;border-radius:0!important}
+body.m3d[data-theme=raflar]:not([data-ms=cerceve]) .rst .rc-i:has(.i3) .i3 svg{width:100%!important;height:100%!important}
 body.m3d[data-theme=raflar] .rst .rfl{bottom:0}
 body.m3d[data-theme=raflar] .rst .rsh{bottom:calc(54px * var(--bs,1) * .2)}
+body.m3d[data-theme=raflar][data-ms=cerceve] .rst .rfl,body.m3d[data-theme=raflar][data-ms=cerceve] .rst .rsh,body.m3d[data-theme=raflar][data-ms=sade] .rst .rfl,body.m3d[data-theme=raflar][data-ms=sade] .rst .rsh{display:none}
+body.m3d[data-ms=zemin] .oc:has(.i3),body.m3d[data-ms=sade] .oc:has(.i3),body.m3d[data-ms=zemin] .wb:has(.i3),body.m3d[data-ms=sade] .wb:has(.i3){background:none!important;border-color:transparent!important;box-shadow:none!important}
+body.m3d[data-ms=zemin] .oc .i3 svg,body.m3d[data-ms=sade] .oc .i3 svg,body.m3d[data-ms=zemin] .wb .i3 svg,body.m3d[data-ms=sade] .wb .i3 svg{width:104%!important;height:104%!important}
+body.m3d[data-ms=zemin] .oc:has(.i3),body.m3d[data-ms=zemin] .wb:has(.i3){position:relative}
+body.m3d[data-ms=zemin] .oc:has(.i3)::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:9px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--gc,var(--accent)) 75%,#000) 0,transparent 72%);filter:blur(2px);opacity:.75;z-index:-1}
+body.m3d[data-ms=zemin] .wb:has(.i3)::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:10px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--gc,var(--accent)) 75%,#000) 0,transparent 72%);filter:blur(2px);opacity:.75;z-index:-1}
+.vseg{display:flex!important;gap:4px;padding:3px!important}
+.vseg button{flex:1;border:0;border-radius:8px;padding:7px 0;font:600 13px inherit;font-family:inherit;background:transparent;color:var(--sub,#8a8a8e);cursor:pointer}
+.vseg button.on{background:var(--accent);color:#fff}
+body:not(.m3d) .vseg{opacity:.4;pointer-events:none}
 body.still .rst .rsh{animation:none}
 @media (prefers-reduced-motion:reduce){.rst .rsh{animation:none}}
 #sections.nolab .rcard{min-height:104px}
@@ -605,7 +618,7 @@ body.still .rst .rsh{animation:none}
     ['apple', 'raflar', 'agac', 'cevre', 'kroki', 'watch'].forEach(function(t){
       var o = s.vs && s.vs[t] ? s.vs[t] : {};
       var dn = t === 'watch' ? s.wn === true : (t === 'kroki' ? s.klab !== false : s.alab !== false);
-      vsn[t] = {names: typeof o.names === 'boolean' ? o.names : dn, bsz: isFinite(o.bsz) ? Math.max(0.7, Math.min(1.4, +o.bsz)) : obz, still: typeof o.still === 'boolean' ? o.still : ost, m3d: typeof o.m3d === 'boolean' ? o.m3d : t === 'raflar'};
+      vsn[t] = {names: typeof o.names === 'boolean' ? o.names : dn, bsz: isFinite(o.bsz) ? Math.max(0.7, Math.min(1.4, +o.bsz)) : obz, still: typeof o.still === 'boolean' ? o.still : ost, m3d: typeof o.m3d === 'boolean' ? o.m3d : t === 'raflar', ms: ['cerceve','zemin','sade'].indexOf(o.ms) >= 0 ? o.ms : (t === 'raflar' ? 'zemin' : 'cerceve')};
     });
     s.vs = vsn; delete s.klab; delete s.wn; delete s.alab; delete s.still; delete s.bsz;
     var hd = {}, oldh = Array.isArray(s.khide) ? s.khide : null;
@@ -682,7 +695,7 @@ body.still .rst .rsh{animation:none}
     box.scrollLeft = x;
   }
 
-  function vs(th){ th = th || state.theme; return state.vs[th] || (state.vs[th] = {names: th !== 'watch', bsz: 1, still: false, m3d: th === 'raflar'}); }
+  function vs(th){ th = th || state.theme; return state.vs[th] || (state.vs[th] = {names: th !== 'watch', bsz: 1, still: false, m3d: th === 'raflar', ms: th === 'raflar' ? 'zemin' : 'cerceve'}); }
   function applyTheme(){
     document.body.setAttribute('data-theme', state.theme);
     document.body.setAttribute('data-mode', state.mode);
@@ -692,6 +705,7 @@ body.still .rst .rsh{animation:none}
     document.body.style.setProperty('--bs', vs().bsz);
     document.body.classList.toggle('still', vs().still);
     document.body.classList.toggle('m3d', vs().m3d);
+    document.body.setAttribute('data-ms', vs().ms);
     applyAccent();
     renderThemes();
     renderModes();
@@ -1020,6 +1034,18 @@ body.still .rst .rsh{animation:none}
     pn.appendChild(sr);
     tgl('Hareketli', !V.still, function(v){ V.still = !v; save(); document.body.classList.toggle('still', V.still); });
     tgl('3B modeller', V.m3d, function(v){ V.m3d = v; save(); document.body.classList.toggle('m3d', v); });
+    if (o.theme !== 'apple') {
+      var sg = el('div', 'vr vseg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', '3B görünüm');
+      [['cerceve', 'Çerçeve'], ['zemin', 'Zemin'], ['sade', 'Sade']].forEach(function(x){
+        var bb = el('button', V.ms === x[0] ? 'on' : '', x[1]); bb.type = 'button';
+        bb.addEventListener('click', function(){
+          V.ms = x[0]; save(); document.body.setAttribute('data-ms', x[0]);
+          [].forEach.call(sg.children, function(c){ c.classList.toggle('on', c === bb); });
+        });
+        sg.appendChild(bb);
+      });
+      pn.appendChild(sg);
+    }
     act('Uygulama ekle / çıkar', function(){ openKList(o.theme); });
     if (o.edit) act(o.editLabel || 'Yerleşimi düzenle', o.edit);
     host.appendChild(pn);
