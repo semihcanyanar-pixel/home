@@ -1330,10 +1330,15 @@ body.still .rcard .rc-i,body.still .rcard::before,body.still .rcard::after{anima
   }
   function closeKList(){ document.body.classList.remove('ksheet-open'); }
 
-  var rzT = null;
+  var rzT = null, rzW = vwidth();
   window.addEventListener('resize', function(){
     clearTimeout(rzT);
-    rzT = setTimeout(function(){ if (['agac','cevre','kroki','watch'].indexOf(state.theme) >= 0) renderHome(); }, 150);
+    rzT = setTimeout(function(){
+      var w = vwidth();
+      if (Math.abs(w - rzW) < 2) return;
+      rzW = w;
+      if (['agac','cevre','kroki','watch'].indexOf(state.theme) >= 0) renderHome();
+    }, 150);
   });
 
   /* ---- ayarlar: tema kartları ve renk şeridi ---- */
