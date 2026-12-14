@@ -87,15 +87,21 @@ body.in-settings #settings{display:block}
 .chev{stroke:var(--muted);flex-shrink:0}
 /* sheet */
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;z-index:20}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
-body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
-#sheet h2{font-size:22px;font-weight:700;margin-bottom:6px}
-#sheet p{font-size:14px;line-height:1.5;color:var(--muted)}
-#sheet label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px 2px}
-#sheet input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-size:17px}
+#sheet,#psheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
+body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.psheet-open #psheet{display:block}
+#sheet h2,#psheet h2{font-size:22px;font-weight:700;margin-bottom:6px}
+#sheet p,#psheet p{font-size:14px;line-height:1.5;color:var(--muted)}
+#sheet label,#psheet label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px 2px}
+#sheet input,#psheet input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-size:17px}
 #sheet details{margin-top:14px;font-size:14px;line-height:1.55;color:var(--muted)}
 #sheet summary{min-height:44px;display:flex;align-items:center;color:var(--accent);cursor:pointer}
 #sheet ol{margin:0;padding-left:20px}
+#psheet{display:none;z-index:21}
+.ipick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ipb{aspect-ratio:1;min-height:44px;border-radius:12px;border:2px solid transparent;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ipb svg{stroke:var(--text)}
+.ipb[aria-pressed="true"]{border-color:var(--accent)}
+.btn.warn{color:#d70015}
 .btns{display:flex;gap:10px;margin-top:18px}
 .btn{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:16px;font-weight:600;cursor:pointer}
 .btn.pri{background:var(--segon);color:var(--segontx);border-color:transparent}
@@ -145,7 +151,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
       <button class="iconbtn" id="openSettings" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     </div>
     <div id="sections"></div>
-    <p class="note">Bir ürüne ilk dokunuşta, açılacak uygulamayı bağlamanız istenir. Bağlantılar bu cihazda saklanır.</p>
+    <p class="note">Bir ürüne ilk dokunuşta, açılacak uygulamayı bağlamanız istenir. Ürünler ve bağlantılar bu cihazda saklanır.</p>
   </main>
 
   <section id="settings" aria-label="Ayarlar">
@@ -157,8 +163,10 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
       <button id="modeAcik" data-mode="acik">Açık</button>
       <button id="modeKoyu" data-mode="koyu">Koyu</button>
     </div>
-    <div class="lab">Ürün bağlantıları</div>
+    <div class="lab">Ürünler</div>
     <div class="group" id="prodList"></div>
+    <div class="btns"><button class="btn pri" id="addProd" type="button">+ Ürün ekle</button></div>
+    <button class="link" id="resetProd" type="button" style="margin-top:6px">Varsayılan ürünleri geri yükle</button>
   </section>
 </div>
 
@@ -192,6 +200,32 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
   </div>
 </div>
 
+<div id="psheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <h2 id="pTitle"></h2>
+  <label for="pName">Ad</label>
+  <input id="pName" type="text" maxlength="30" placeholder="Örn. Robot süpürge" autocomplete="off">
+  <label for="pSub">Alt başlık (isteğe bağlı)</label>
+  <input id="pSub" type="text" maxlength="30" placeholder="Örn. Dreame" autocomplete="off">
+  <label>Grup</label>
+  <div class="seg" role="group" aria-label="Grup" style="margin-top:0">
+    <button id="pgEv" type="button" data-g="ev">Ev</button>
+    <button id="pgEg" type="button" data-g="eglence">Eğlence ve ses</button>
+  </div>
+  <label>İkon</label>
+  <div class="ipick" id="pIcons"></div>
+  <div class="btns">
+    <button class="btn" id="pClose" type="button">Kapat</button>
+    <button class="btn pri" id="pSave" type="button">Kaydet</button>
+  </div>
+  <div class="btns" id="pExtra" style="margin-top:6px">
+    <button class="btn" id="pUp" type="button">Yukarı taşı</button>
+    <button class="btn" id="pDown" type="button">Aşağı taşı</button>
+  </div>
+  <div class="btns" id="pDelRow" style="margin-top:6px">
+    <button class="btn warn" id="pDel" type="button">Ürünü sil</button>
+  </div>
+</div>
+
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastBtn" style="display:none"></button></div>
 
 <script>
@@ -209,9 +243,15 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
     game:'<rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M8 11v3M6.5 12.5h3M16 12h.01M18 13.5h.01"/>',
     tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     head:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',
-    wifi:'<path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/><path d="M12 19h.01"/>'
+    wifi:'<path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/><path d="M12 19h.01"/>',
+    lamp:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    speaker:'<rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M12 7h.01"/>',
+    plug:'<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>',
+    lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-6 3-6s2 3-3 6zM14 12c4 0 6 1 6 3s-3 2-6-3zM12 14c0 4-1 6-3 6s-2-3 3-6zM10 12c-4 0-6-1-6-3s3-2 6 3z"/>',
+    app:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/>'
   };
-  var PRODUCTS = [
+  var DEFAULTS = [
     {id:'klima', g:'ev', name:'Klima', sub:'Homewizz', icon:'klima', hint:'Home Homewizz'},
     {id:'bosch', g:'ev', name:'Bulaşık makinesi', sub:'Home Connect', icon:'bosch', hint:'Home Bosch', store:'https://apps.apple.com/app/id901397789'},
     {id:'dreame', g:'ev', name:'Robot süpürge', sub:'Dreame', icon:'robot', hint:'Home Dreame', store:'https://apps.apple.com/app/id1564419343'},
@@ -227,6 +267,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
     {id:'razer', g:'eglence', name:'Razer kulaklık', sub:'Razer', icon:'head', hint:'Home Razer'}
   ];
   var GROUPS = [{id:'ev', name:'Ev'}, {id:'eglence', name:'Eğlence ve ses'}];
+  function cloneDefaults(){ return DEFAULTS.map(function(d){ var o = {}; for (var k in d) o[k] = d[k]; return o; }); }
   var THEMES = [{id:'apple', name:'Apple Home'}, {id:'gece', name:'Gece'}, {id:'aydinlik', name:'Aydınlık'}];
   var PREV = {
     acik:{apple:['#f2f2f7','#ffffff','#ff9f0a'], gece:['#f2f5f7','#ffffff','#0b7a63'], aydinlik:['#f3efe8','#ffffff','#2f5fe0']},
@@ -244,6 +285,14 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
       s.mode = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'koyu' : 'acik';
     }
     if (!s.links || typeof s.links !== 'object') s.links = {};
+    if (!Array.isArray(s.items)) s.items = cloneDefaults();
+    s.items = s.items.filter(function(p){
+      return p && typeof p.id === 'string' && typeof p.name === 'string' && (p.g === 'ev' || p.g === 'eglence');
+    }).map(function(p){
+      if (!ICONS[p.icon]) p.icon = 'app';
+      if (typeof p.sub !== 'string') p.sub = '';
+      return p;
+    });
     return s;
   }
   var state = load();
@@ -269,11 +318,16 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
   function renderHome(){
     var root = $('sections');
     root.innerHTML = '';
+    if (!state.items.length) {
+      root.appendChild(el('p', 'note', 'Henüz ürün yok. Ayarlar bölümünden ürün ekleyebilirsiniz.'));
+      return;
+    }
     GROUPS.forEach(function(g){
+      if (!state.items.some(function(p){ return p.g === g.id; })) return;
       var sec = el('section', 'sec');
       sec.appendChild(el('h2', '', g.name));
       var grid = el('div', 'grid');
-      PRODUCTS.filter(function(p){ return p.g === g.id; }).forEach(function(p){
+      state.items.filter(function(p){ return p.g === g.id; }).forEach(function(p){
         var b = el('button', 'tile');
         b.type = 'button';
         b.setAttribute('data-id', p.id);
@@ -311,12 +365,12 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
   function renderList(){
     var box = $('prodList');
     box.innerHTML = '';
-    PRODUCTS.forEach(function(p){
+    state.items.forEach(function(p){
       var s = cfgText(p);
       var r = el('button', 'row');
       r.type = 'button';
       r.innerHTML = '<span class="grow"><div class="rn"></div><div class="rs'+(s.ok ? ' ok' : '')+'"></div></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-      r.querySelector('.rn').textContent = p.name + ' · ' + p.sub;
+      r.querySelector('.rn').textContent = p.sub ? p.name + ' · ' + p.sub : p.name;
       r.querySelector('.rs').textContent = s.t;
       r.addEventListener('click', function(){ openSheet(p.id); });
       box.appendChild(r);
@@ -356,15 +410,15 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
     $('tpShortcut').setAttribute('aria-pressed', t === 'shortcut' ? 'true' : 'false');
     $('tpUrl').setAttribute('aria-pressed', t === 'url' ? 'true' : 'false');
     $('shLabel').textContent = t === 'shortcut' ? 'Kısayol adı' : 'Uygulama bağlantısı';
-    $('shInput').placeholder = t === 'shortcut' ? (cur ? cur.hint : 'Home Dreame') : 'uygulama://';
+    $('shInput').placeholder = t === 'shortcut' ? (cur && cur.hint ? cur.hint : 'Kısayol adı') : 'uygulama://';
     $('shHelp').style.display = '';
   }
   function openSheet(id){
-    cur = PRODUCTS.filter(function(p){ return p.id === id; })[0];
+    cur = state.items.filter(function(p){ return p.id === id; })[0];
     if (!cur) return;
     lastFocus = document.activeElement;
     var c = state.links[id];
-    $('shTitle').textContent = cur.name + ' · ' + cur.sub;
+    $('shTitle').textContent = cur.sub ? cur.name + ' · ' + cur.sub : cur.name;
     setType(c ? c.type : 'shortcut');
     $('shInput').value = c ? c.value : '';
     $('shReset').style.display = c ? '' : 'none';
@@ -375,6 +429,11 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
       a.href = cur.store;
       st.appendChild(a);
     }
+    var eb = el('button', 'link', 'Ürünü düzenle');
+    eb.type = 'button';
+    eb.style.marginLeft = cur.store ? '16px' : '0';
+    eb.addEventListener('click', function(){ var id2 = cur.id; closeSheet(); openProd(id2); });
+    st.appendChild(eb);
     document.body.classList.add('sheet-open');
     setTimeout(function(){ $('shInput').focus(); }, 50);
   }
@@ -384,6 +443,55 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function sheetCfg(){ return {type:curType, value:$('shInput').value.trim()}; }
+
+  /* ---- ürün ekle / düzenle ---- */
+  var pCur = null, pG = 'ev', pIcon = 'app', pLast = null;
+  function renderIcons(){
+    var box = $('pIcons');
+    box.innerHTML = '';
+    Object.keys(ICONS).forEach(function(k){
+      var b = el('button', 'ipb', svg(k, 22));
+      b.type = 'button';
+      b.setAttribute('aria-label', 'İkon: ' + k);
+      b.setAttribute('aria-pressed', k === pIcon ? 'true' : 'false');
+      b.addEventListener('click', function(){ pIcon = k; renderIcons(); });
+      box.appendChild(b);
+    });
+  }
+  function setPG(g){
+    pG = g;
+    $('pgEv').setAttribute('aria-pressed', g === 'ev' ? 'true' : 'false');
+    $('pgEg').setAttribute('aria-pressed', g === 'eglence' ? 'true' : 'false');
+  }
+  function openProd(id){
+    pCur = id ? state.items.filter(function(p){ return p.id === id; })[0] || null : null;
+    pLast = document.activeElement;
+    $('pTitle').textContent = pCur ? 'Ürünü düzenle' : 'Ürün ekle';
+    $('pName').value = pCur ? pCur.name : '';
+    $('pSub').value = pCur ? pCur.sub : '';
+    pIcon = pCur ? pCur.icon : 'app';
+    setPG(pCur ? pCur.g : 'ev');
+    renderIcons();
+    $('pExtra').style.display = pCur ? '' : 'none';
+    $('pDelRow').style.display = pCur ? '' : 'none';
+    document.body.classList.add('psheet-open');
+    setTimeout(function(){ $('pName').focus(); }, 50);
+  }
+  function closeProd(){
+    document.body.classList.remove('psheet-open');
+    pCur = null;
+    if (pLast && pLast.focus) pLast.focus();
+  }
+  function refresh(){ save(); renderHome(); renderList(); }
+  function moveProd(dir){
+    if (!pCur) return;
+    var a = state.items, i = a.indexOf(pCur), j = i + dir;
+    while (j >= 0 && j < a.length && a[j].g !== pCur.g) j += dir;
+    if (j < 0 || j >= a.length) { toast(dir < 0 ? 'Zaten en üstte.' : 'Zaten en altta.'); return; }
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+    refresh();
+    toast('Taşındı.');
+  }
 
   /* ---- toast ---- */
   var tt = null;
@@ -421,8 +529,39 @@ body.sheet-open #sheetBg,body.sheet-open #sheet{display:block}
     delete state.links[cur.id];
     save(); renderList(); closeSheet();
   });
+  $('addProd').addEventListener('click', function(){ openProd(null); });
+  $('pClose').addEventListener('click', closeProd);
+  $('pgEv').addEventListener('click', function(){ setPG('ev'); });
+  $('pgEg').addEventListener('click', function(){ setPG('eglence'); });
+  $('pUp').addEventListener('click', function(){ moveProd(-1); });
+  $('pDown').addEventListener('click', function(){ moveProd(1); });
+  $('pSave').addEventListener('click', function(){
+    var name = $('pName').value.trim(), sub = $('pSub').value.trim();
+    if (!name) { toast('Bir ad girin.'); return; }
+    if (pCur) { pCur.name = name; pCur.sub = sub; pCur.g = pG; pCur.icon = pIcon; }
+    else { state.items.push({id:'u' + Date.now().toString(36), g:pG, name:name, sub:sub, icon:pIcon}); }
+    var isNew = !pCur;
+    refresh(); closeProd();
+    toast(isNew ? 'Ürün eklendi.' : 'Kaydedildi.');
+  });
+  $('pDel').addEventListener('click', function(){
+    if (!pCur) return;
+    if (!window.confirm('"' + pCur.name + '" silinsin mi?')) return;
+    delete state.links[pCur.id];
+    state.items = state.items.filter(function(p){ return p !== pCur; });
+    refresh(); closeProd();
+    toast('Silindi.');
+  });
+  $('resetProd').addEventListener('click', function(){
+    if (!window.confirm('Ürün listesi varsayılana dönsün mü? Eklediğiniz ve değiştirdiğiniz ürünler kaybolur, bağlantılar korunur.')) return;
+    state.items = cloneDefaults();
+    refresh();
+    toast('Varsayılan ürünler geri yüklendi.');
+  });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) closeSheet();
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('psheet-open')) closeProd();
+    else if (document.body.classList.contains('sheet-open')) closeSheet();
   });
 
   /* ---- başlat ---- */
