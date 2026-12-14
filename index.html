@@ -214,24 +214,27 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
 #splash{position:fixed;left:0;right:0;top:calc(-1 * env(safe-area-inset-top, 0px));bottom:calc(-1 * env(safe-area-inset-bottom, 0px));z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
 html.sp-on,html.sp-on body{background:#fff}
-.snet{width:min(86vw,340px);height:auto;overflow:visible}
+.snet{height:min(calc(100vw * 640 / 380), calc(100vh - 120px), 760px);max-width:100vw;width:auto;overflow:visible;flex:none}
+.snet .sl2{stroke-width:1.2;opacity:.45}
+.stx{display:flex;justify-content:center;margin-top:18px;font:700 17px/1 ui-rounded,'SF Pro Rounded',system-ui,sans-serif;letter-spacing:.34em;padding-left:.34em;color:#000}
+.stx span{display:inline-block;opacity:0;animation:stl 3.6s ease-in-out infinite;animation-delay:calc(var(--i) * .07s)}
+.stx span.sw{width:.5em}
+@keyframes stl{0%{opacity:0;transform:translateY(10px);color:#bbb}12%{opacity:1;transform:none;color:#bbb}28%{color:#000}44%{color:#bbb}86%{opacity:1;color:#bbb}100%{opacity:0;color:#bbb}}
 .snet .sl{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:3 6;stroke-linecap:round;opacity:.75;animation:sfw 1s linear infinite}
 .snet .sdot{fill:#000}
 .snet .sg{fill:none;stroke:#000;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .snet .sic,.snet .shm{transform-box:fill-box;transform-origin:center}
-.snet .sic{opacity:.55;animation:sip 2.8s ease-in-out infinite}
+.snet .sic{opacity:var(--o,.55);animation:sip 3s ease-in-out infinite}
 .snet .shm{animation:shp 2.4s ease-in-out infinite}
 @keyframes sfw{to{stroke-dashoffset:-18}}
-@keyframes sip{0%,70%,100%{opacity:.55;transform:scale(1)}82%{opacity:1;transform:scale(1.18)}}
+@keyframes sip{0%,70%,100%{opacity:var(--o,.55);transform:scale(1)}82%{opacity:1;transform:scale(1.15)}}
 @keyframes shp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@media (prefers-reduced-motion:reduce){.snet .sl,.snet .sic,.snet .shm{animation:none}.snet .sic{opacity:1}.snet .sdot{display:none}.tile:active,.rcard:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.snet .sl,.snet .sic,.snet .shm{animation:none}.snet .sic{opacity:1}.snet .sdot{display:none}.stx span{animation:none;opacity:1;color:#000}.tile:active,.rcard:active{transform:none}}
 </style>
 </head>
 <body data-theme="apple" data-mode="acik">
 
-<div id="splash" role="status" aria-label="Yükleniyor">
-  <svg class="snet" viewBox="0 0 320 320" aria-hidden="true"><path class="sl" d="M160.0 122.0L160.0 72.0"/><path class="sl" d="M192.9 141.0L236.2 116.0"/><path class="sl" d="M192.9 179.0L236.2 204.0"/><path class="sl" d="M160.0 198.0L160.0 248.0"/><path class="sl" d="M127.1 179.0L83.8 204.0"/><path class="sl" d="M127.1 141.0L83.8 116.0"/><rect class="sdot" x="-2.5" y="-2.5" width="5" height="5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.8s" begin="0.00s" repeatCount="indefinite"/><animateMotion dur="1.8s" begin="0.00s" repeatCount="indefinite" path="M160.0 122.0L160.0 72.0"/></rect><rect class="sdot" x="-2.5" y="-2.5" width="5" height="5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.8s" begin="0.30s" repeatCount="indefinite"/><animateMotion dur="1.8s" begin="0.30s" repeatCount="indefinite" path="M192.9 141.0L236.2 116.0"/></rect><rect class="sdot" x="-2.5" y="-2.5" width="5" height="5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.8s" begin="0.60s" repeatCount="indefinite"/><animateMotion dur="1.8s" begin="0.60s" repeatCount="indefinite" path="M192.9 179.0L236.2 204.0"/></rect><rect class="sdot" x="-2.5" y="-2.5" width="5" height="5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.8s" begin="0.90s" repeatCount="indefinite"/><animateMotion dur="1.8s" begin="0.90s" repeatCount="indefinite" path="M160.0 198.0L160.0 248.0"/></rect><rect class="sdot" x="-2.5" y="-2.5" width="5" height="5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.8s" begin="1.20s" repeatCount="indefinite"/><animateMotion dur="1.8s" begin="1.20s" repeatCount="indefinite" path="M127.1 179.0L83.8 204.0"/></rect><rect class="sdot" x="-2.5" y="-2.5" width="5" height="5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="1.8s" begin="1.50s" repeatCount="indefinite"/><animateMotion dur="1.8s" begin="1.50s" repeatCount="indefinite" path="M127.1 141.0L83.8 116.0"/></rect><g class="sg"><g transform="translate(144.0 32.0) scale(1.3333)"><g class="sic" style="animation-delay:1.60s"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g></g><g transform="translate(241.0 88.0) scale(1.3333)"><g class="sic" style="animation-delay:1.90s"><rect x="3" y="7" width="18" height="12" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 7l1-2h6l1 2"/></g></g><g transform="translate(241.0 200.0) scale(1.3333)"><g class="sic" style="animation-delay:2.20s"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></g></g><g transform="translate(144.0 256.0) scale(1.3333)"><g class="sic" style="animation-delay:2.50s"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v2M12 3v2"/></g></g><g transform="translate(47.0 200.0) scale(1.3333)"><g class="sic" style="animation-delay:2.80s"><path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/><path d="M12 19h.01"/></g></g><g transform="translate(47.0 88.0) scale(1.3333)"><g class="sic" style="animation-delay:3.10s"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></g></g><g transform="translate(132.0 132.0) scale(2.3333)"><g class="shm"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></g></g></g></svg>
-</div>
+<div id="splash" role="status" aria-label="Yükleniyor"><svg class="snet" id="snet" viewBox="0 0 380 640" aria-hidden="true"></svg><div class="stx" id="stx" aria-hidden="true"></div></div>
 
 <div class="wrap">
   <main id="home">
@@ -1316,6 +1319,40 @@ html.sp-on,html.sp-on body{background:#fff}
     $('date').textContent = new Date().toLocaleDateString('tr-TR', {weekday:'long', day:'numeric', month:'long'});
   } catch (e) {}
   applyTheme();
+
+  (function(){
+    var W=380, CX=190, CY=320, ns='http://www.w3.org/2000/svg';
+    var inner=['klima','cam','tv','coffee','wifi','head'];
+    var outer=['nem','lamp','plug','lock','speaker','fan','game','bosch','robot','dikey','app','cam'];
+    var g='', ic='', ipos=[];
+    function ico(name,x,y,sz,o,delay){
+      return '<g transform="translate('+(x-sz/2).toFixed(1)+' '+(y-sz/2).toFixed(1)+') scale('+(sz/24).toFixed(3)+')"><g class="sic sg" style="--o:'+o+';animation-delay:'+delay.toFixed(2)+'s" stroke-width="1.7">'+ICONS[name]+'</g></g>';
+    }
+    function link(p,cls,d,beg,sz){
+      return '<path class="sl'+cls+'" d="'+p+'"/><rect class="sdot" x="'+(-sz/2)+'" y="'+(-sz/2)+'" width="'+sz+'" height="'+sz+'" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="'+d+'s" begin="'+beg.toFixed(2)+'s" repeatCount="indefinite"/><animateMotion dur="'+d+'s" begin="'+beg.toFixed(2)+'s" repeatCount="indefinite" path="'+p+'"/></rect>';
+    }
+    inner.forEach(function(n,i){
+      var a=(-90+i*60)*Math.PI/180, ux=Math.cos(a), uy=Math.sin(a), R=116, x=CX+ux*R, y=CY+uy*R;
+      ipos.push([x,y]);
+      var p='M'+(CX+ux*48).toFixed(1)+' '+(CY+uy*48).toFixed(1)+'L'+(x-ux*26).toFixed(1)+' '+(y-uy*26).toFixed(1);
+      g+=link(p,'',1.8,i*.3,5);
+      ic+=ico(n,x,y,34,.6,i*.3+1.6);
+    });
+    inner.forEach(function(n,i){
+      [-17,17].forEach(function(off,k){
+        var a=(-90+i*60+off)*Math.PI/180, x=CX+Math.cos(a)*162, y=CY+Math.sin(a)*292;
+        var s0=ipos[i], vx=x-s0[0], vy=y-s0[1], L=Math.sqrt(vx*vx+vy*vy), ux=vx/L, uy=vy/L;
+        var p='M'+(s0[0]+ux*24).toFixed(1)+' '+(s0[1]+uy*24).toFixed(1)+'L'+(x-ux*20).toFixed(1)+' '+(y-uy*20).toFixed(1);
+        g+=link(p,' sl2',1.6,1.8+i*.3+k*.15,4);
+        ic+=ico(outer[i*2+k],x,y,27,.4,3.4+i*.3+k*.15);
+      });
+    });
+    var home='<g transform="translate('+(CX-36)+' '+(CY-36)+') scale(3)"><g class="shm sg" stroke-width="1.6"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></g></g>';
+    $('snet').innerHTML=g+ic+home;
+    var t='HOME CONNECT', h='';
+    for (var j=0;j<t.length;j++) h+= t.charAt(j)===' ' ? '<span class="sw" style="--i:'+j+'">&nbsp;</span>' : '<span style="--i:'+j+'">'+t.charAt(j)+'</span>';
+    $('stx').innerHTML=h;
+  })();
 
   var sp = $('splash');
   var seen = false;
