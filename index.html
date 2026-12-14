@@ -74,6 +74,19 @@ h1,h2,p{margin:0}
 .tchip{position:absolute;left:50%;transform:translateX(-50%);height:26px;padding:0 14px;border-radius:13px;background:var(--gc);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;white-space:nowrap;z-index:3}
 .ttrunk{position:absolute;width:6px;margin-left:-3px;border-radius:3px;background:var(--gc);opacity:0.85;z-index:1}
 .ttwig{position:absolute;height:3px;border-radius:2px;background:var(--gc);z-index:1}
+.tree .oi{transform:translate(-50%,-30px)}
+.tree .oc{width:60px;height:60px}
+.tree .oc svg{width:30px;height:30px}
+.tree .ol{font-size:13px;font-weight:600}
+.ttwig::after,.ttrunk::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--gc),0 0 14px 5px var(--gc);opacity:0;animation-delay:var(--dl,0s)}
+.ttwig::after{top:-3.5px;animation:tlm 3.1s linear infinite,tlb .7s ease-in-out infinite alternate}
+.ttwig.tr2::after{animation-name:tlr,tlb}
+.ttrunk::after{left:-2px;animation:tlt 3.1s linear infinite,tlb .7s ease-in-out infinite alternate}
+@keyframes tlm{0%{left:calc(100% - 10px)}100%{left:0}}
+@keyframes tlr{0%{left:0}100%{left:calc(100% - 10px)}}
+@keyframes tlt{0%{top:0}100%{top:calc(100% - 10px)}}
+@keyframes tlb{0%{opacity:.25}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ttwig::after,.ttrunk::after{display:none}}
 /* ev cevresi ve kroki */
 .cev,.kr{position:relative;width:100%;margin-top:10px}
 .cev svg.cl,.kri svg.cl{position:absolute;left:0;top:0;pointer-events:none}
@@ -781,7 +794,7 @@ html.sp-dark .stx span{animation-name:stlk}
     return b;
   }
   function renderTree(root){
-    var w = vwidth(), cx = w / 2, d = Math.min(88, cx - 50);
+    var w = vwidth(), cx = w / 2, d = Math.min(92, cx - 52), twn = 0;
     var box = el('div', 'tree');
     var y = 4, side = 0;
     var rootEl = el('div', 'troot', 'Home');
@@ -797,28 +810,31 @@ html.sp-dark .stx span{animation-name:stlk}
       chip.setAttribute('data-gc', g.c || 'gray');
       chip.style.top = (y + 10) + 'px';
       box.appendChild(chip);
-      y += 48;
+      y += 50;
       list.forEach(function(p){
         var dir = side % 2 ? 1 : -1; side++;
-        var bx = cx + dir * d, cy = y + 23;
+        var bx = cx + dir * d, cy = y + 32;
         var tw = el('div', 'ttwig');
         tw.setAttribute('data-gc', g.c || 'gray');
         tw.style.top = (cy - 1) + 'px';
-        tw.style.left = (dir < 0 ? bx + 22 : cx) + 'px';
-        tw.style.width = (d - 22) + 'px';
+        tw.style.left = (dir < 0 ? bx + 30 : cx) + 'px';
+        tw.style.width = (d - 30) + 'px';
+        tw.className += dir < 0 ? ' tl' : ' tr2';
+        tw.style.setProperty('--dl', '-' + ((twn++ * 0.73) % 3.1).toFixed(2) + 's');
         box.appendChild(tw);
         var b = oBtn(p, true);
         b.style.left = bx + 'px';
         b.style.top = cy + 'px';
         box.appendChild(b);
-        y += 54;
+        y += 76;
       });
-      y += 12;
+      y += 10;
       var tr = el('div', 'ttrunk');
       tr.setAttribute('data-gc', g.c || 'gray');
       tr.style.left = cx + 'px';
       tr.style.top = start + 'px';
       tr.style.height = (y - start) + 'px';
+      tr.style.setProperty('--dl', '-' + ((twn * 0.9) % 3.1).toFixed(2) + 's');
       box.appendChild(tr);
     });
     box.style.height = (y + 14) + 'px';
