@@ -333,16 +333,27 @@ html.sp-dark .stx span{animation-name:stlk}
 [data-theme="apple"] .tile .ico{width:calc(44px * var(--bs,1));height:calc(44px * var(--bs,1));background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 85%,#fff),var(--gc));box-shadow:0 6px 14px -4px var(--gc);animation:bob 3.6s ease-in-out infinite}
 [data-theme="apple"] .tile .ico svg{stroke:#fff;width:calc(22px * var(--bs,1));height:calc(22px * var(--bs,1))}
 [data-theme="apple"] .tile:nth-child(2n) .ico{animation-delay:-1.2s}[data-theme="apple"] .tile:nth-child(3n) .ico{animation-delay:-2.2s}
-[data-theme="raflar"] .rcard .rc-i{width:calc(38px * var(--bs,1));height:calc(38px * var(--bs,1))}
+[data-theme="raflar"] .rcard .rc-i{width:calc(44px * var(--bs,1));height:calc(44px * var(--bs,1))}
 [data-theme="raflar"] .rcard .rc-i svg{width:calc(22px * var(--bs,1));height:calc(22px * var(--bs,1))}
 @keyframes bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.07)}}
 @keyframes alive{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gc) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
 body.still .tile .ico,body.still .tile::before,body.still .tile::after{animation:none}
 @media (prefers-reduced-motion:reduce){.tile .ico,.tile::before,.tile::after{animation:none!important}}
+[data-theme="raflar"] .sec h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--gc);box-shadow:0 0 10px var(--gc)}
+[data-theme="raflar"] .sec h2::after{order:2;content:attr(data-n);font-size:12px;font-weight:700;color:var(--gcfg);background:var(--gcbg);min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 7px}
+[data-theme="raflar"] .shelf{padding-top:8px;padding-bottom:16px}
+[data-theme="raflar"] .rcard{position:relative;overflow:hidden;flex:0 0 138px;height:126px;background:linear-gradient(150deg,var(--gcbg) 0%,var(--card) 62%);border:1px solid color-mix(in srgb,var(--gc) 30%,transparent);box-shadow:0 6px 18px -8px color-mix(in srgb,var(--gc) 55%,transparent)}
+[data-theme="raflar"] .rcard::before{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--gc) 32%,transparent),transparent 70%);animation:alive 4s ease-in-out infinite;pointer-events:none}
+[data-theme="raflar"] .rcard::after{content:"";position:absolute;right:12px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--gc);animation:ping 2.4s ease-out infinite;pointer-events:none}
+[data-theme="raflar"] .rcard .rc-i{background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 85%,#fff),var(--gc));box-shadow:0 6px 14px -4px var(--gc);border-radius:50%;animation:bob 3.6s ease-in-out infinite}
+[data-theme="raflar"] .rcard .rc-i svg{stroke:#fff}
+[data-theme="raflar"] .rcard:nth-child(2n) .rc-i{animation-delay:-1.2s}[data-theme="raflar"] .rcard:nth-child(3n) .rc-i{animation-delay:-2.2s}
+body.still .rcard .rc-i,body.still .rcard::before,body.still .rcard::after{animation:none}
+@media (prefers-reduced-motion:reduce){.rcard .rc-i,.rcard::before,.rcard::after{animation:none!important}}
 #sections.nolab .tile .ts,#sections.nolab .rcard .rs{display:none}
 #sections.nolab .tile .tn,#sections.nolab .rcard .rn{display:none}
-#sections.nolab .tile{min-height:84px;align-items:center;justify-content:center}#sections.nolab .rcard{align-items:center;justify-content:center}#sections.nolab .rcard{height:74px}
+#sections.nolab .tile{min-height:84px;align-items:center;justify-content:center}#sections.nolab .rcard{align-items:center;justify-content:center}#sections.nolab .rcard{height:84px}
 #sections.sorting .tile,#sections.sorting .rcard{animation:kjig .3s ease-in-out infinite alternate;touch-action:none;-webkit-user-select:none;user-select:none}
 #sections.sorting .tile.drg,#sections.sorting .rcard.drg{animation:none;transform:scale(1.06);box-shadow:0 10px 26px rgba(0,0,0,.35)!important;z-index:5;opacity:.92}
 #sections.sorting .shelf{touch-action:none}
