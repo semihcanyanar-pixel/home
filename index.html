@@ -646,7 +646,8 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
       r.type = 'button';
       r.innerHTML = '<span class="grow"><div class="rn"></div><div class="rs'+(s.ok ? ' ok' : '')+'"></div></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
       r.querySelector('.rn').textContent = p.sub ? p.name + ' · ' + p.sub : p.name;
-      r.querySelector('.rs').textContent = s.t;
+      var gg = findBy(state.groups, p.g);
+      r.querySelector('.rs').textContent = (gg ? gg.name + ' · ' : '') + s.t;
       r.addEventListener('click', function(){ openSheet(p.id); });
       box.appendChild(r);
     });
