@@ -82,6 +82,17 @@ body[data-theme=agac] .ol,body[data-theme=cevre] .ol{margin-top:calc((var(--bs,1
 body[data-theme=kroki] .ol{margin-top:calc((var(--bs,1) - 1) * 23px)}
 body[data-theme=watch] .wb{scale:var(--bs,1)}
 .ctl{position:relative;display:flex;justify-content:flex-end;gap:10px;margin:14px 0 6px}
+.vpn{display:none;position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;width:270px;padding:6px 16px;border-radius:20px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.3);color:var(--text);flex-direction:column}
+.vpn.open{display:flex}
+.vr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-size:16px;border:0;background:none;color:var(--text);font-family:inherit;width:100%;padding:0;text-align:left;cursor:pointer}
+.vr+.vr{border-top:1px solid var(--border)}
+.vr .sa{font-size:12px;font-weight:700}.vr .sb{font-size:20px;font-weight:700}
+.vr input{-webkit-appearance:auto;appearance:auto;flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--accent)}
+.vact b{font-size:22px;color:var(--muted);font-weight:400}
+.tgl{width:50px;height:30px;border-radius:15px;border:0;background:var(--border);position:relative;flex:none;cursor:pointer;padding:0}
+.tgl i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s}
+.tgl.on{background:var(--accent)}
+.tgl.on i{transform:translateX(20px)}
 .szp{display:none;position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;align-items:center;gap:10px;padding:10px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 18px rgba(0,0,0,.28);color:var(--text)}
 .szp.open{display:flex}
 .szp input{-webkit-appearance:auto;appearance:auto;width:150px;height:28px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--accent)}
@@ -136,7 +147,7 @@ body.still .cl circle.cdot,body.still .ttwig::after,body.still .ttrunk::after{di
 .krt.kaa[aria-pressed="true"] span{text-decoration:line-through}
 .krt.kdone{display:none}
 .kr.edit .krt.kdone{display:flex}
-.kr.edit .krt.kaa{display:none}
+.kr.edit .krt.kedit{display:none}
 .kh{display:none;position:absolute;z-index:7;align-items:center;justify-content:center;background:var(--accent);border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.35);touch-action:none;transform:translate(-50%,-50%)}
 .kh b{display:block;background:var(--onaccent);border-radius:2px;opacity:.9}
 .kh-h{width:58px;height:24px}.kh-h b{width:26px;height:3px}
@@ -168,6 +179,11 @@ input.hr{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;h
 /* kayan balonlar */
 .wat{position:relative;width:100%;margin-top:10px;border-radius:22px;background:var(--card);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .wb{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;padding:0;border:1.5px solid var(--gc,var(--border));background:var(--gcbg,var(--bg));display:flex;align-items:center;justify-content:center;will-change:transform;cursor:pointer}
+.wat.nolab .wbl{display:none}
+.wb{animation:wfl 3.6s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes wfl{0%,100%{translate:0 0;box-shadow:0 0 0 0 transparent}50%{translate:0 -5px;box-shadow:0 0 14px 2px var(--gc,var(--accent))}}
+body.still .wb{animation:none}
+@media (prefers-reduced-motion:reduce){.wb{animation:none}}
 .wbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;width:max-content;max-width:110px;text-align:center;font-size:12px;font-weight:600;line-height:1.15;color:var(--text);text-shadow:0 0 3px var(--card),0 0 3px var(--card);pointer-events:none}
 .wb svg{stroke:var(--gcfg,var(--accent));pointer-events:none}
 .wg{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(128,128,128,.10);border:1.5px solid rgba(128,128,128,.16);pointer-events:none}
@@ -518,7 +534,12 @@ html.sp-dark .stx span{animation-name:stlk}
     s.alab = s.alab !== false;
     s.still = s.still === true;
     s.bsz = isFinite(s.bsz) ? Math.max(0.7, Math.min(1.4, +s.bsz)) : 1;
-    s.khide = Array.isArray(s.khide) ? s.khide.filter(function(x){ return typeof x === 'string'; }) : [];
+    var hd = {}, oldh = Array.isArray(s.khide) ? s.khide : null;
+    ['agac', 'cevre', 'kroki', 'watch'].forEach(function(t){
+      var a = s.hid && Array.isArray(s.hid[t]) ? s.hid[t] : (t === 'kroki' && oldh ? oldh : []);
+      hd[t] = a.filter(function(x){ return typeof x === 'string'; });
+    });
+    s.hid = hd; delete s.khide;
     var kp = {};
     if (s.kpos && typeof s.kpos === 'object') Object.keys(s.kpos).forEach(function(k){ var o = s.kpos[k]; if (o && isFinite(o.x) && isFinite(o.y)) kp[k] = {x: +o.x, y: +o.y}; });
     s.kpos = kp;
@@ -699,7 +720,7 @@ html.sp-dark .stx span{animation-name:stlk}
 
   var wZoom = 1;
   function renderWatch(root){
-    var items = ordered(), n = items.length, w = vwidth();
+    var items = visOf('watch', ordered()), n = items.length, w = vwidth();
     var h = Math.max(440, Math.min((window.innerHeight || 800) - 250, 640)), P = 100, cells = [], q, r;
     for (q = -5; q <= 5; q++) for (r = -5; r <= 5; r++) {
       var d0 = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
@@ -719,13 +740,15 @@ html.sp-dark .stx span{animation-name:stlk}
       var b = el('button', 'wb', svg(o.p.icon, 34));
       b.type = 'button';
       b.setAttribute('data-gc', gcolOf(o.p.g));
+      b.style.setProperty('--dl', '-' + ((pos.indexOf(o) * 0.67) % 3.6).toFixed(2) + 's');
       b.setAttribute('aria-label', o.p.name + (o.p.sub ? ', ' + o.p.sub : ''));
       box.appendChild(b);
       return b;
     });
     box.appendChild(nm);
     var wshow = state.wn === true;
-    els.forEach(function(b, i){ if (wshow) { var lb = el('span', 'wbl'); lb.textContent = pos[i].p.name; b.appendChild(lb); } });
+    els.forEach(function(b, i){ var lb = el('span', 'wbl'); lb.textContent = pos[i].p.name; b.appendChild(lb); });
+    if (!wshow) box.classList.add('nolab');
     var ox = 0, oy = 0, best = 0, raf = 0;
     function clamp(){ ox = Math.max(-maxX * wZoom, Math.min(-minX * wZoom, ox)); oy = Math.max(-maxY * wZoom, Math.min(-minY * wZoom, oy)); }
     function draw(){
@@ -743,7 +766,8 @@ html.sp-dark .stx span{animation-name:stlk}
         gels[i].style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
         gels[i].style.opacity = Math.max(0.2, 0.9 - d * 0.5).toFixed(2);
       });
-      if (wshow) els.forEach(function(b, i){ b.lastChild.style.visibility = i === best ? 'hidden' : ''; });
+      els.forEach(function(b, i){ b.lastChild.style.visibility = i === best ? 'hidden' : ''; });
+      if (!pos.length) { nm.firstChild.textContent = ''; nm.lastChild.textContent = ''; return; }
       var bp = pos[best].p, g = findBy(allGroups(), bp.g);
       nm.firstChild.textContent = bp.name;
       nm.lastChild.textContent = g ? g.name : 'Diğer';
@@ -803,7 +827,7 @@ html.sp-dark .stx span{animation-name:stlk}
     els.forEach(function(b, i){ b.addEventListener('click', function(e){ if (e.detail === 0) { if (i === best) onTile(pos[i].p); else snap(i); } }); });
     draw();
     root.appendChild(box);
-    var ctl = el('div', 'ctl'); viewCtl(ctl, {names: {on: wshow, fn: function(){ state.wn = !wshow; save(); renderHome(); }}, motion: false}); root.appendChild(ctl);
+    var ctl = el('div', 'ctl'); viewCtl(ctl, {theme: 'watch', box: box, names: {get: function(){ return state.wn === true; }, set: function(v){ state.wn = v; }}}); root.appendChild(ctl);
   }
 
   function oBtn(p, wide){
@@ -816,22 +840,39 @@ html.sp-dark .stx span{animation-name:stlk}
     b.addEventListener('click', function(){ onTile(p); });
     return b;
   }
-  var ICO_SZ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="3.5"/><circle cx="15.5" cy="9" r="5.5"/></svg>';
-  var ICO_PAUSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"/></svg>';
-  var ICO_PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+  var ICO_ED = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/></svg>';
   function viewCtl(host, o){
-    function mk(cls, html, label, fn){ var t = el('button', 'krt ' + cls, html); t.type = 'button'; t.setAttribute('aria-label', label); t.addEventListener('click', fn); host.appendChild(t); return t; }
-    if (o.names) {
-      var nt = mk('kaa', '<span>Aa</span>', o.names.on ? 'İsimleri gizle' : 'İsimleri göster', o.names.fn);
-      nt.setAttribute('aria-pressed', o.names.on ? 'false' : 'true');
+    var pn = el('div', 'vpn');
+    function tgl(label, on, fn){
+      var r = el('div', 'vr'), t = el('button', 'tgl' + (on ? ' on' : ''), '<i></i>');
+      r.appendChild(el('span', '', label)); r.appendChild(t);
+      t.type = 'button'; t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', on ? 'true' : 'false'); t.setAttribute('aria-label', label);
+      t.addEventListener('click', function(){ on = !on; t.classList.toggle('on', on); t.setAttribute('aria-checked', on ? 'true' : 'false'); fn(on); });
+      pn.appendChild(r);
     }
-    var pn = el('div', 'szp', '<span class="sa">A</span><input type="range" min="0.7" max="1.4" step="0.05" aria-label="Simge boyutu"><span class="sb">A</span>');
-    var rg = pn.querySelector('input'); rg.value = state.bsz;
+    function act(label, fn){
+      var r = el('button', 'vr vact', '<span></span><b>›</b>'); r.type = 'button'; r.firstChild.textContent = label;
+      r.addEventListener('click', function(){ pn.classList.remove('open'); fn(); });
+      pn.appendChild(r);
+    }
+    tgl('İsimler', o.names.get(), function(v){ o.names.set(v); save(); if (o.box) o.box.classList.toggle('nolab', !v); });
+    var sr = el('div', 'vr', '<span class="sa">A</span><input type="range" min="0.7" max="1.4" step="0.05" aria-label="Simge boyutu"><span class="sb">A</span>');
+    var rg = sr.querySelector('input'); rg.value = state.bsz;
     rg.addEventListener('input', function(){ state.bsz = +rg.value; document.body.style.setProperty('--bs', state.bsz); save(); });
+    pn.appendChild(sr);
+    tgl('Hareketli', !state.still, function(v){ state.still = !v; save(); document.body.classList.toggle('still', state.still); });
+    act('Uygulama ekle / çıkar', function(){ openKList(o.theme); });
+    if (o.edit) act('Yerleşimi düzenle', o.edit);
     host.appendChild(pn);
-    var st = mk('ksz', ICO_SZ, 'Simge boyutu', function(){ pn.classList.toggle('open'); });
-    if (o.motion) mk('kmo', state.still ? ICO_PLAY : ICO_PAUSE, state.still ? 'Hareketi aç' : 'Sabitle', function(){ state.still = !state.still; save(); document.body.classList.toggle('still', state.still); renderHome(); });
-    return st;
+    var bt = el('button', 'krt kedit', ICO_ED); bt.type = 'button'; bt.setAttribute('aria-label', 'Düzenle');
+    bt.addEventListener('click', function(e){ e.stopPropagation(); pn.classList.toggle('open'); });
+    host.appendChild(bt);
+    function away(e){
+      if (!host.isConnected) { document.removeEventListener('click', away); return; }
+      if (!pn.contains(e.target)) pn.classList.remove('open');
+    }
+    document.addEventListener('click', away);
+    return bt;
   }
   function renderTree(root){
     var w = vwidth(), cx = w / 2, d = Math.min(92, cx - 52), twn = 0;
@@ -842,7 +883,7 @@ html.sp-dark .stx span{animation-name:stlk}
     box.appendChild(rootEl);
     y += 34;
     allGroups().forEach(function(g){
-      var list = state.items.filter(function(p){ return p.g === g.id; });
+      var list = visOf('agac', state.items).filter(function(p){ return p.g === g.id; });
       if (!list.length) return;
       var start = y;
       var chip = el('div', 'tchip');
@@ -880,7 +921,7 @@ html.sp-dark .stx span{animation-name:stlk}
     });
     box.style.height = (y + 14) + 'px';
     root.appendChild(box);
-    var ctl = el('div', 'ctl'); viewCtl(ctl, {names: {on: state.alab !== false, fn: function(){ state.alab = state.alab === false; save(); renderHome(); }}, motion: true}); root.appendChild(ctl);
+    var ctl = el('div', 'ctl'); viewCtl(ctl, {theme: 'agac', box: box, names: {get: function(){ return state.alab !== false; }, set: function(v){ state.alab = v; }}}); root.appendChild(ctl);
   }
 
   function starPts(cx, cy, R){
@@ -907,7 +948,7 @@ html.sp-dark .stx span{animation-name:stlk}
     return h;
   }
   function renderCevre(root){
-    var items = ordered(), n = items.length, w = vwidth(), cx = w / 2, i, j, it;
+    var items = visOf('cevre', ordered()), n = items.length, w = vwidth(), cx = w / 2, i, j, it;
     var H = Math.max(620, 190 + n * 46), cy = H / 2, BW = 92, BH = 98, SH = 16;
     var rxo = w / 2 - 50, ryo = H / 2 - 76, rxi = Math.max(76, rxo * 0.56), ryi = ryo * 0.5;
     var ni = n <= 4 ? n : Math.max(3, Math.round(n * 0.38));
@@ -972,7 +1013,7 @@ html.sp-dark .stx span{animation-name:stlk}
       box.appendChild(b);
     });
     root.appendChild(box);
-    var ctl = el('div', 'ctl'); viewCtl(ctl, {names: {on: state.alab !== false, fn: function(){ state.alab = state.alab === false; save(); renderHome(); }}, motion: true}); root.appendChild(ctl);
+    var ctl = el('div', 'ctl'); viewCtl(ctl, {theme: 'cevre', box: box, names: {get: function(){ return state.alab !== false; }, set: function(v){ state.alab = v; }}}); root.appendChild(ctl);
   }
 
   var KR_ROOMS = [
@@ -986,10 +1027,12 @@ html.sp-dark .stx span{animation-name:stlk}
   var KR_MAP = {kamera:'yatak', nem:'yatak', klima:'yatak', qcy:'misafir', sony:'misafir', razer:'misafir', roborock:'misafir', extender:'banyo', dreame:'salon', tv:'salon', ps5:'salon', bosch:'mutfak', nespresso:'mutfak'};
   var KR_FALL = ['kiyafet','salon','mutfak','misafir','yatak','banyo'];
   var krEdit = false;
-  function kHide(id, on){
-    var i = state.khide.indexOf(id);
-    if (on && i < 0) state.khide.push(id);
-    if (!on && i >= 0) state.khide.splice(i, 1);
+  function hidOf(th){ return state.hid[th] || (state.hid[th] = []); }
+  function visOf(th, list){ var h = hidOf(th); return list.filter(function(p){ return h.indexOf(p.id) < 0; }); }
+  function kHide(id, on, th){
+    var a = hidOf(th || 'kroki'), i = a.indexOf(id);
+    if (on && i < 0) a.push(id);
+    if (!on && i >= 0) a.splice(i, 1);
     save();
   }
   function renderKroki(root){
@@ -1024,7 +1067,7 @@ html.sp-dark .stx span{animation-name:stlk}
     KR_ROOMS.forEach(function(r){
       var list = lists[r.id], c = list.length, k = 0;
       list.forEach(function(p){
-        if (state.khide.indexOf(p.id) >= 0) return;
+        if (hidOf('kroki').indexOf(p.id) >= 0) return;
         var ov = state.kpos[p.id], x, y;
         if (ov) { x = ov.x; y = ov.y; }
         else {
@@ -1149,21 +1192,21 @@ html.sp-dark .stx span{animation-name:stlk}
     });
     box.appendChild(inner);
     var ctl = el('div', 'krc', '');
-    function cb(cls, html, label, fn){ var t = el('button', 'krt ' + cls, html); t.type = 'button'; t.setAttribute('aria-label', label); t.addEventListener('click', fn); ctl.appendChild(t); return t; }
-    cb('kplus', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', 'Haritadaki cihazlar', openKList);
-    var aa = cb('kaa', '<span>Aa</span>', show ? 'Yazıları gizle' : 'Yazıları göster', function(){ state.klab = !show; save(); renderHome(); });
-    aa.setAttribute('aria-pressed', show ? 'false' : 'true');
-    viewCtl(ctl, {motion: true});
-    cb('kdone', '<span>Bitti</span>', 'Düzenlemeyi bitir', function(){ krEdit = false; renderHome(); });
+    viewCtl(ctl, {theme: 'kroki', box: box, names: {get: function(){ return state.klab !== false; }, set: function(v){ state.klab = v; }}, edit: enterEdit});
+    var kd = el('button', 'krt kdone', '<span>Bitti</span>'); kd.type = 'button'; kd.setAttribute('aria-label', 'Düzenlemeyi bitir');
+    kd.addEventListener('click', function(){ krEdit = false; renderHome(); });
+    ctl.appendChild(kd);
     box.appendChild(ctl);
     root.appendChild(box);
   }
 
-  function openKList(){
+  function openKList(th){
+    th = th || 'kroki';
+    $('kReset').style.display = th === 'kroki' ? '' : 'none';
     var box = $('kList');
     box.innerHTML = '';
     ordered().forEach(function(p){
-      var on = state.khide.indexOf(p.id) < 0;
+      var on = hidOf(th).indexOf(p.id) < 0;
       var r = el('button', 'row krow');
       r.type = 'button';
       var ic = el('span', 'gico', svg(p.icon, 18));
@@ -1176,7 +1219,7 @@ html.sp-dark .stx span{animation-name:stlk}
       r.setAttribute('aria-pressed', on ? 'true' : 'false');
       r.addEventListener('click', function(){
         on = !on;
-        kHide(p.id, !on);
+        kHide(p.id, !on, th);
         ck.classList.toggle('on', on);
         r.setAttribute('aria-pressed', on ? 'true' : 'false');
         renderHome();
