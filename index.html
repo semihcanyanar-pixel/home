@@ -96,8 +96,23 @@ h1,h2,p{margin:0}
 .kri .rl{font-size:11px;fill:var(--muted);font-family:inherit}
 .kr.nolab .ol,.kr.nolab .rl{display:none}
 .kr{margin-bottom:58px}
-.krt{position:absolute;right:2px;bottom:-54px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--onaccent);font:700 15px/1 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center}
-.krt[aria-pressed="true"] span{text-decoration:line-through}
+.krc{position:absolute;right:2px;bottom:-54px;display:flex;gap:10px}
+.krt{min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:0;background:var(--accent);color:var(--onaccent);font:700 15px/1 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.krt.kaa[aria-pressed="true"] span{text-decoration:line-through}
+.krt.kdone{display:none}
+.kr.edit .krt.kdone{display:flex}
+.kr.edit .krt.kaa{display:none}
+.kb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.kx{display:none;position:absolute;left:calc(50% - 31px);top:-7px;width:22px;height:22px;border-radius:50%;background:#ff3b30;color:#fff;align-items:center;justify-content:center;z-index:6;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.kr.edit .kx{display:flex}
+.kr.edit .kb{touch-action:none}
+.kr.edit .kb .oc{animation:kjig .3s ease-in-out infinite alternate!important}
+@keyframes kjig{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.khint{font-size:13px;color:var(--muted);margin:0 0 12px;padding-right:8px}
+.krow{align-items:center}
+.kchk{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none;color:transparent}
+.kchk.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.krs{margin-top:14px;justify-content:center;color:var(--accent);background:var(--card);border-radius:16px;border-top:0}
 @media (prefers-reduced-motion:reduce){.cl path{animation:none}.cl circle.cdot{display:none}.chub i{animation:none}.cev .oc,.kri .oc{animation:none}}
 /* renk cubugu */
 .hrow{display:flex;align-items:center;gap:14px}
@@ -187,9 +202,9 @@ body.in-settings #settings{display:block}
 .sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
 /* sheet */
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;z-index:20}
-#sheet,#psheet,#gsheet,#lsheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
-body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.psheet-open #psheet,body.gsheet-open #sheetBg,body.gsheet-open #gsheet,body.lsheet-open #sheetBg,body.lsheet-open #lsheet{display:block}
-#sheet h2,#psheet h2,#gsheet h2,#lsheet h2{font-size:22px;font-weight:700;margin-bottom:6px;padding-right:52px}
+#sheet,#psheet,#gsheet,#lsheet,#ksheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
+body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.psheet-open #psheet,body.gsheet-open #sheetBg,body.gsheet-open #gsheet,body.lsheet-open #sheetBg,body.lsheet-open #lsheet,body.ksheet-open #sheetBg,body.ksheet-open #ksheet{display:block}
+#sheet h2,#psheet h2,#gsheet h2,#lsheet h2,#ksheet h2{font-size:22px;font-weight:700;margin-bottom:6px;padding-right:52px}
 #lsheet h2{padding-right:104px}
 .xb{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .xb.plus{right:66px}
@@ -363,6 +378,14 @@ html.sp-dark .stx span{animation-name:stlk}
   <div class="group" id="lList"></div>
 </div>
 
+<div id="ksheet" role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <button class="xb" id="kClose" type="button" aria-label="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="kTitle">Haritadaki cihazlar</h2>
+  <p class="khint">İşaretliler haritada görünür. İşareti kaldırınca haritadan çıkar, uygulamada kalır.</p>
+  <div class="group" id="kList"></div>
+  <button class="row krs" id="kReset" type="button">Yerleşimi varsayılana döndür</button>
+</div>
+
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastBtn" style="display:none"></button></div>
 
 <script>
@@ -448,6 +471,10 @@ html.sp-dark .stx span{animation-name:stlk}
     s.groups.forEach(function(g, i){ if (!findBy(GCOLS, g.c) && !/^h\d{1,3}$/.test(g.c)) g.c = GCOLS[i % GCOLS.length].id; });
     if (typeof s.accent !== 'string' || (s.accent !== '' && !findBy(ACCENTS, s.accent) && !/^h\d{1,3}$/.test(s.accent))) s.accent = '';
     s.klab = s.klab !== false;
+    s.khide = Array.isArray(s.khide) ? s.khide.filter(function(x){ return typeof x === 'string'; }) : [];
+    var kp = {};
+    if (s.kpos && typeof s.kpos === 'object') Object.keys(s.kpos).forEach(function(k){ var o = s.kpos[k]; if (o && isFinite(o.x) && isFinite(o.y)) kp[k] = {x: +o.x, y: +o.y}; });
+    s.kpos = kp;
     if (!Array.isArray(s.items)) s.items = cloneDefaults();
     s.items = s.items.filter(function(p){ return p && typeof p.id === 'string' && typeof p.name === 'string'; }).map(function(p){
       if (!ICONS[p.icon]) p.icon = 'app';
@@ -584,6 +611,7 @@ html.sp-dark .stx span{animation-name:stlk}
   }
   function renderHome(){
     hueCss();
+    if (state.theme !== 'kroki') krEdit = false;
     var root = $('sections');
     root.innerHTML = '';
     if (!state.items.length) {
@@ -767,7 +795,7 @@ html.sp-dark .stx span{animation-name:stlk}
   function dotsSvg(paths, dur){
     var out = '';
     paths.forEach(function(d, i){
-      out += '<path d="' + d + '" style="animation-delay:-' + (i * 0.17).toFixed(2) + 's"/>';
+      out += '<path class="dp" d="' + d + '" style="animation-delay:-' + (i * 0.17).toFixed(2) + 's"/>';
       out += '<circle class="cdot" r="3.4" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="' + dur + 's" begin="' + (i * 0.28).toFixed(2) + 's" repeatCount="indefinite"/><animateMotion dur="' + dur + 's" begin="' + (i * 0.28).toFixed(2) + 's" repeatCount="indefinite" path="' + d + '"/></circle>';
     });
     return out;
@@ -855,11 +883,18 @@ html.sp-dark .stx span{animation-name:stlk}
   ];
   var KR_MAP = {kamera:'yatak', nem:'yatak', klima:'yatak', qcy:'misafir', sony:'misafir', razer:'misafir', roborock:'misafir', extender:'banyo', dreame:'salon', tv:'salon', ps5:'salon', bosch:'mutfak', nespresso:'mutfak'};
   var KR_FALL = ['kiyafet','salon','mutfak','misafir','yatak','banyo'];
+  var krEdit = false;
+  function kHide(id, on){
+    var i = state.khide.indexOf(id);
+    if (on && i < 0) state.khide.push(id);
+    if (!on && i >= 0) state.khide.splice(i, 1);
+    save();
+  }
   function renderKroki(root){
-    var items = ordered(), w = vwidth(), lists = {}, rest = [], C0 = 190;
-    var PITCH = 56, TITLE = 26, NODE = 76, PAD = 8;
+    var all = ordered(), w = vwidth(), lists = {}, rest = [], C0 = 190;
+    var PITCH = 56, TITLE = 26, NODE = 76, PAD = 8, XR = 26;
     KR_ROOMS.forEach(function(r){ lists[r.id] = []; });
-    items.forEach(function(p){ if (KR_MAP[p.id] && lists[KR_MAP[p.id]]) lists[KR_MAP[p.id]].push(p); else rest.push(p); });
+    all.forEach(function(p){ if (KR_MAP[p.id] && lists[KR_MAP[p.id]]) lists[KR_MAP[p.id]].push(p); else rest.push(p); });
     rest.forEach(function(p){
       var best = KR_FALL[0];
       KR_FALL.forEach(function(r){ if (lists[r].length < lists[best].length) best = r; });
@@ -877,7 +912,24 @@ html.sp-dark .stx span{animation-name:stlk}
     });
     var H = T + 40, C = [C0, H / 2];
     var sc = Math.min(1, w / 380), show = state.klab !== false;
-    var box = el('div', 'kr' + (show ? '' : ' nolab'));
+    var place = [];
+    KR_ROOMS.forEach(function(r){
+      var list = lists[r.id], c = list.length, k = 0;
+      list.forEach(function(p){
+        if (state.khide.indexOf(p.id) >= 0) return;
+        var ov = state.kpos[p.id], x, y;
+        if (ov) { x = ov.x; y = ov.y; }
+        else {
+          var span = r.h - TITLE - NODE - PAD, step = c > 1 ? Math.max(PITCH, span / (c - 1)) : 0;
+          y = r.top + TITLE + 23 + (c > 1 ? k * step : span / 2);
+          var near = (k % 2 === 1) === (r.side < 0);
+          x = r.side < 0 ? (near ? r.x0 + 110 : r.x0 + 38) : (near ? r.x0 + 40 : r.x0 + 112);
+          k++;
+        }
+        place.push({p: p, x: x, y: y});
+      });
+    });
+    var box = el('div', 'kr' + (show ? '' : ' nolab') + (krEdit ? ' edit' : ''));
     box.style.height = (H * sc) + 'px';
     var inner = el('div', 'kri');
     inner.style.width = '380px'; inner.style.height = H + 'px';
@@ -885,39 +937,111 @@ html.sp-dark .stx span{animation-name:stlk}
     inner.style.left = Math.max(0, (w - 380 * sc) / 2) + 'px';
     var sv = '<svg class="cl" width="380" height="' + H + '" viewBox="0 0 380 ' + H + '" aria-hidden="true">';
     sv += '<rect x="12" y="12" width="356" height="' + (H - 24) + '" rx="12" style="fill:var(--card);stroke:var(--muted)" stroke-width="3" opacity="0.9"/>';
-    var place = [], paths = [], doors = '';
     KR_ROOMS.forEach(function(r){
       sv += '<rect x="' + r.x0 + '" y="' + r.top + '" width="150" height="' + r.h + '" style="fill:var(--bg);stroke:var(--muted)" stroke-width="2.5" opacity="0.85"/>';
       sv += '<text class="rl" x="' + (r.x0 + 142) + '" y="' + (r.top + 17) + '" text-anchor="end">' + r.n + '</text>';
-      var list = lists[r.id], c = list.length;
-      list.forEach(function(p, k){
-        var span = r.h - TITLE - NODE - PAD, step = c > 1 ? Math.max(PITCH, span / (c - 1)) : 0;
-        var y = r.top + TITLE + 23 + (c > 1 ? k * step : span / 2);
-        var near = (k % 2 === 1) === (r.side < 0);
-        var x = r.side < 0 ? (near ? r.x0 + 110 : r.x0 + 38) : (near ? r.x0 + 40 : r.x0 + 112);
-        place.push({p: p, x: x, y: y});
-        paths.push(pathStr([C, [C0, y], [x + (x > C0 ? -26 : 26), y]]));
-        doors += '<rect x="' + ((r.side < 0 ? 170 : 210) - 3) + '" y="' + (y - 12) + '" width="6" height="24" style="fill:var(--card)"/>';
-      });
     });
-    sv += doors + dotsSvg(paths, 2.8) + '</svg>';
+    function pth(x, y){ return pathStr([C, [C0, y], [x + (x > C0 ? -XR : XR), y]]); }
+    var paths = place.map(function(q){ return pth(q.x, q.y); });
+    place.forEach(function(q){ sv += '<rect class="kd" x="' + ((q.x < C0 ? 170 : 210) - 3) + '" y="' + (q.y - 12) + '" width="6" height="24" style="fill:var(--card)"/>'; });
+    sv += dotsSvg(paths, 2.8) + '</svg>';
     inner.innerHTML = sv;
+    var svgEl = inner.firstChild;
+    var pEls = svgEl.querySelectorAll('path.dp'), dEls = svgEl.querySelectorAll('circle.cdot'), kEls = svgEl.querySelectorAll('rect.kd');
     inner.appendChild(hubEl(C[0], C[1]));
+    var lt = 0;
+    function enterEdit(){ krEdit = true; box.classList.add('edit'); }
     place.forEach(function(q, k){
       var b = oBtn(q.p, false);
-      b.style.left = q.x + 'px'; b.style.top = q.y + 'px';
+      b.className += ' kb';
+      var nb = b.cloneNode(true);
+      b = nb;
       b.querySelector('.oc').style.animationDelay = (k * 0.3 + 2.5).toFixed(2) + 's';
+      var x = el('i', 'kx', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>');
+      x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Haritadan çıkar');
+      b.appendChild(x);
+      function put(){ b.style.left = q.x + 'px'; b.style.top = q.y + 'px'; }
+      put();
+      var sx = 0, sy = 0, ox = 0, oy = 0, drag = false, ready = false, lp = false;
+      x.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+      x.addEventListener('click', function(e){
+        e.stopPropagation(); e.preventDefault();
+        kHide(q.p.id, true);
+        renderHome();
+        toast('Haritadan çıkarıldı.', 'Geri al', function(){ kHide(q.p.id, false); renderHome(); });
+      });
+      b.addEventListener('click', function(e){
+        if (krEdit || lp) { lp = false; e.preventDefault(); return; }
+        onTile(q.p);
+      });
+      b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      b.addEventListener('pointerdown', function(e){
+        sx = e.clientX; sy = e.clientY; ox = q.x; oy = q.y; drag = false; lp = false;
+        var pid = e.pointerId;
+        if (krEdit) { ready = true; try { b.setPointerCapture(pid); } catch (er) {} }
+        else { clearTimeout(lt); lt = setTimeout(function(){ enterEdit(); lp = true; ready = true; try { b.setPointerCapture(pid); } catch (er) {} }, 450); }
+      });
+      b.addEventListener('pointermove', function(e){
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!krEdit) { if (Math.abs(dx) + Math.abs(dy) > 8) clearTimeout(lt); return; }
+        if (!ready) return;
+        if (!drag && Math.abs(dx) + Math.abs(dy) > 5) drag = true;
+        if (!drag) return;
+        q.x = Math.max(40, Math.min(340, ox + dx / sc));
+        q.y = Math.max(30, Math.min(H - 40, oy + dy / sc));
+        put();
+        var d = pth(q.x, q.y);
+        pEls[k].setAttribute('d', d);
+        var am = dEls[k].querySelector('animateMotion'); if (am) am.setAttribute('path', d);
+        kEls[k].setAttribute('x', (q.x < C0 ? 170 : 210) - 3); kEls[k].setAttribute('y', q.y - 12);
+      });
+      function up(){
+        clearTimeout(lt);
+        if (drag) { state.kpos[q.p.id] = {x: Math.round(q.x), y: Math.round(q.y)}; save(); lp = true; }
+        drag = false; ready = false;
+      }
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointercancel', function(){ clearTimeout(lt); drag = false; ready = false; });
       inner.appendChild(b);
     });
     box.appendChild(inner);
-    var tg = el('button', 'krt', '<span>Aa</span>');
-    tg.type = 'button';
-    tg.setAttribute('aria-label', show ? 'Yazıları gizle' : 'Yazıları göster');
-    tg.setAttribute('aria-pressed', show ? 'false' : 'true');
-    tg.addEventListener('click', function(){ state.klab = !show; save(); renderHome(); });
-    box.appendChild(tg);
+    var ctl = el('div', 'krc', '');
+    function cb(cls, html, label, fn){ var t = el('button', 'krt ' + cls, html); t.type = 'button'; t.setAttribute('aria-label', label); t.addEventListener('click', fn); ctl.appendChild(t); return t; }
+    cb('kplus', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', 'Haritadaki cihazlar', openKList);
+    var aa = cb('kaa', '<span>Aa</span>', show ? 'Yazıları gizle' : 'Yazıları göster', function(){ state.klab = !show; save(); renderHome(); });
+    aa.setAttribute('aria-pressed', show ? 'false' : 'true');
+    cb('kdone', '<span>Bitti</span>', 'Düzenlemeyi bitir', function(){ krEdit = false; renderHome(); });
+    box.appendChild(ctl);
     root.appendChild(box);
   }
+
+  function openKList(){
+    var box = $('kList');
+    box.innerHTML = '';
+    ordered().forEach(function(p){
+      var on = state.khide.indexOf(p.id) < 0;
+      var r = el('button', 'row krow');
+      r.type = 'button';
+      var ic = el('span', 'gico', svg(p.icon, 18));
+      ic.setAttribute('data-gc', gcolOf(p.g));
+      var nm = el('span', 'grow', '<div class="rn"></div><div class="rs"></div>');
+      nm.querySelector('.rn').textContent = p.name;
+      nm.querySelector('.rs').textContent = p.sub;
+      var ck = el('span', 'kchk' + (on ? ' on' : ''), '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+      r.appendChild(ic); r.appendChild(nm); r.appendChild(ck);
+      r.setAttribute('aria-pressed', on ? 'true' : 'false');
+      r.addEventListener('click', function(){
+        on = !on;
+        kHide(p.id, !on);
+        ck.classList.toggle('on', on);
+        r.setAttribute('aria-pressed', on ? 'true' : 'false');
+        renderHome();
+      });
+      box.appendChild(r);
+    });
+    document.body.classList.add('ksheet-open');
+  }
+  function closeKList(){ document.body.classList.remove('ksheet-open'); }
 
   var rzT = null;
   window.addEventListener('resize', function(){
@@ -1254,7 +1378,8 @@ html.sp-dark .stx span{animation-name:stlk}
   function hideToast(){ $('toast').classList.remove('show'); }
 
   function closeAny(){
-    if (document.body.classList.contains('lsheet-open')) closeList();
+    if (document.body.classList.contains('ksheet-open')) closeKList();
+    else if (document.body.classList.contains('lsheet-open')) closeList();
     else if (document.body.classList.contains('gsheet-open')) closeGrp();
     else if (document.body.classList.contains('psheet-open')) closeProd();
     else if (document.body.classList.contains('sheet-open')) closeSheet();
@@ -1268,6 +1393,8 @@ html.sp-dark .stx span{animation-name:stlk}
   $('shClose').addEventListener('click', closeSheet);
   $('shEdit').addEventListener('click', function(){ if (!cur) return; var id2 = cur.id; closeSheet(); openProd(id2); });
   $('sheetBg').addEventListener('click', closeAny);
+  $('kClose').addEventListener('click', closeKList);
+  $('kReset').addEventListener('click', function(){ state.kpos = {}; save(); renderHome(); toast('Yerleşim varsayılana döndü.'); });
   $('shTest').addEventListener('click', function(){ if (cur) launch(sheetCfg(), cur); });
   $('shSave').addEventListener('click', function(){
     var c = sheetCfg();
