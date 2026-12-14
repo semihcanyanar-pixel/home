@@ -118,9 +118,16 @@ body.in-settings #settings{display:block}
 .gch button[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);border-color:transparent}
 /* sheet */
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;z-index:20}
-#sheet,#psheet,#gsheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
-body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.psheet-open #psheet,body.gsheet-open #sheetBg,body.gsheet-open #gsheet{display:block}
-#sheet h2,#psheet h2,#gsheet h2{font-size:22px;font-weight:700;margin-bottom:6px}
+#sheet,#psheet,#gsheet,#lsheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:none;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin:0 auto}
+body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.psheet-open #psheet,body.gsheet-open #sheetBg,body.gsheet-open #gsheet,body.lsheet-open #sheetBg,body.lsheet-open #lsheet{display:block}
+#sheet h2,#psheet h2,#gsheet h2,#lsheet h2{font-size:22px;font-weight:700;margin-bottom:6px;padding-right:52px}
+#lsheet h2{padding-right:104px}
+.xb{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.xb.plus{right:66px}
+.lrow{padding:0 4px 0 16px}
+.lrow .lname{flex:1;min-width:0;min-height:56px;background:none;border:0;text-align:left;padding:8px 0;cursor:pointer;color:inherit}
+.lrow .lx{width:44px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#lEmpty{margin:8px 2px}
 #sheet p,#psheet p,#gsheet p{font-size:14px;line-height:1.5;color:var(--muted)}
 #sheet label,#psheet label,#gsheet label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px 2px}
 #sheet input,#psheet input,#gsheet input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;font-size:17px}
@@ -195,6 +202,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
 
 <div id="sheetBg"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <button class="xb" id="shClose" type="button" aria-label="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="shTitle"></h2>
   <p>Dokunduğunuzda açılacak uygulamayı seçin.</p>
   <div class="seg" role="group" aria-label="Bağlantı türü">
@@ -219,11 +227,12 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   </div>
   <div class="btns" style="margin-top:6px">
     <button class="btn" id="shReset" style="display:none">Sıfırla</button>
-    <button class="btn" id="shClose">Kapat</button>
+    <button class="btn" id="shEdit" type="button">Ürünü düzenle</button>
   </div>
 </div>
 
 <div id="psheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <button class="xb" id="pClose" type="button" aria-label="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="pTitle"></h2>
   <label for="pName">Ad</label>
   <input id="pName" type="text" maxlength="30" placeholder="Örn. Robot süpürge" autocomplete="off">
@@ -234,7 +243,6 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   <label>İkon</label>
   <div class="ipick" id="pIcons"></div>
   <div class="btns">
-    <button class="btn" id="pClose" type="button">Kapat</button>
     <button class="btn pri" id="pSave" type="button">Kaydet</button>
   </div>
   <div class="btns" id="pExtra" style="margin-top:6px">
@@ -247,11 +255,12 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
 </div>
 
 <div id="gsheet" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <button class="xb" id="gClose" type="button" aria-label="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="gTitle"></h2>
   <label for="gName">Grup adı</label>
   <input id="gName" type="text" maxlength="30" placeholder="Örn. Mutfak" autocomplete="off">
   <div class="btns">
-    <button class="btn" id="gClose" type="button">Kapat</button>
+    <button class="btn" id="gList" type="button">Ürün listesi</button>
     <button class="btn pri" id="gSave" type="button">Kaydet</button>
   </div>
   <div class="btns" id="gExtra" style="margin-top:6px">
@@ -261,6 +270,14 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   <div class="btns" id="gDelRow" style="margin-top:6px">
     <button class="btn warn" id="gDel" type="button">Grubu sil</button>
   </div>
+</div>
+
+<div id="lsheet" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <button class="xb plus" id="lAdd" type="button" aria-label="Ürün ekle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="xb" id="lClose" type="button" aria-label="Kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="lTitle"></h2>
+  <p id="lEmpty" style="display:none">Bu grupta ürün yok. Sağ üstteki + ile ekleyebilirsin.</p>
+  <div class="group" id="lList"></div>
 </div>
 
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastBtn" style="display:none"></button></div>
@@ -338,7 +355,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
     s.items = s.items.filter(function(p){ return p && typeof p.id === 'string' && typeof p.name === 'string'; }).map(function(p){
       if (!ICONS[p.icon]) p.icon = 'app';
       if (typeof p.sub !== 'string') p.sub = '';
-      if (!findBy(s.groups, p.g)) p.g = s.groups[0].id;
+      if (p.g !== '' && !findBy(s.groups, p.g)) p.g = s.groups[0].id;
       return p;
     });
     return s;
@@ -353,9 +370,14 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function hash(str){ var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return h >>> 0; }
   function vwidth(){ return Math.min(document.documentElement.clientWidth || 360, 520) - 40; }
+  function allGroups(){
+    var a = state.groups.slice();
+    if (state.items.some(function(p){ return p.g === ''; })) a.push({id:'', name:'Diğer'});
+    return a;
+  }
   function ordered(){
     var out = [];
-    state.groups.forEach(function(g){ state.items.forEach(function(p){ if (p.g === g.id) out.push(p); }); });
+    allGroups().forEach(function(g){ state.items.forEach(function(p){ if (p.g === g.id) out.push(p); }); });
     return out;
   }
   function keepScroll(box, fn){
@@ -427,7 +449,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
     var t = state.theme;
     if (t === 'halka') { renderOrbit(root); return; }
     if (t === 'yildiz') { renderStars(root); return; }
-    state.groups.forEach(function(g){
+    allGroups().forEach(function(g){
       var list = state.items.filter(function(p){ return p.g === g.id; });
       if (!list.length) return;
       var sec = el('section', 'sec');
@@ -520,7 +542,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
     var cols = w >= 400 ? 3 : 2;
     var cellW = w / cols, cellH = 96;
     var y = 8, parts = [], btns = [], titles = [], dots = [];
-    state.groups.forEach(function(g){
+    allGroups().forEach(function(g){
       var list = state.items.filter(function(p){ return p.g === g.id; });
       if (!list.length) return;
       titles.push({t: g.name, y: y});
@@ -647,7 +669,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
       r.innerHTML = '<span class="grow"><div class="rn"></div><div class="rs'+(s.ok ? ' ok' : '')+'"></div></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
       r.querySelector('.rn').textContent = p.sub ? p.name + ' · ' + p.sub : p.name;
       var gg = findBy(state.groups, p.g);
-      r.querySelector('.rs').textContent = (gg ? gg.name + ' · ' : '') + s.t;
+      r.querySelector('.rs').textContent = (gg ? gg.name : 'Diğer') + ' · ' + s.t;
       r.addEventListener('click', function(){ openSheet(p.id); });
       box.appendChild(r);
     });
@@ -665,6 +687,16 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
       r.addEventListener('click', function(){ openGrp(g.id); });
       box.appendChild(r);
     });
+    var nd = state.items.filter(function(p){ return p.g === ''; }).length;
+    if (nd) {
+      var d = el('button', 'row');
+      d.type = 'button';
+      d.innerHTML = '<span class="grow"><div class="rn"></div><div class="rs"></div></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+      d.querySelector('.rn').textContent = 'Diğer';
+      d.querySelector('.rs').textContent = nd + ' ürün';
+      d.addEventListener('click', function(){ openList(''); });
+      box.appendChild(d);
+    }
   }
   function renderSettings(){ renderGroups(); renderList(); }
 
@@ -720,11 +752,6 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
       a.href = cur.store;
       st.appendChild(a);
     }
-    var eb = el('button', 'link', 'Ürünü düzenle');
-    eb.type = 'button';
-    eb.style.marginLeft = cur.store ? '16px' : '0';
-    eb.addEventListener('click', function(){ var id2 = cur.id; closeSheet(); openProd(id2); });
-    st.appendChild(eb);
     document.body.classList.add('sheet-open');
     setTimeout(function(){ $('shInput').focus(); }, 50);
   }
@@ -752,7 +779,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   function renderPGroups(){
     var box = $('pGroups');
     box.innerHTML = '';
-    state.groups.forEach(function(g){
+    state.groups.concat([{id:'', name:'Diğer'}]).forEach(function(g){
       var b = el('button', '', '');
       b.type = 'button';
       b.textContent = g.name;
@@ -761,24 +788,26 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
       box.appendChild(b);
     });
   }
-  function openProd(id){
+  var pFromList = null;
+  function openProd(id, defG){
     pCur = id ? findBy(state.items, id) : null;
     pLast = document.activeElement;
     $('pTitle').textContent = pCur ? 'Ürünü düzenle' : 'Ürün ekle';
     $('pName').value = pCur ? pCur.name : '';
     $('pSub').value = pCur ? pCur.sub : '';
     pIcon = pCur ? pCur.icon : 'app';
-    pG = pCur ? pCur.g : state.groups[0].id;
+    pG = pCur ? pCur.g : (typeof defG === 'string' ? defG : state.groups[0].id);
     renderPGroups();
     renderIcons();
     $('pExtra').style.display = pCur ? '' : 'none';
     $('pDelRow').style.display = pCur ? '' : 'none';
     document.body.classList.add('psheet-open');
-    setTimeout(function(){ $('pName').focus(); }, 50);
+    if (!pCur) setTimeout(function(){ $('pName').focus(); }, 50);
   }
   function closeProd(){
     document.body.classList.remove('psheet-open');
     pCur = null;
+    if (pFromList !== null) { var lg = pFromList; pFromList = null; openList(lg); return; }
     if (pLast && pLast.focus) pLast.focus();
   }
   function refresh(){ save(); renderHome(); renderSettings(); }
@@ -800,9 +829,10 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
     $('gTitle').textContent = gCur ? 'Grubu düzenle' : 'Grup ekle';
     $('gName').value = gCur ? gCur.name : '';
     $('gExtra').style.display = gCur ? '' : 'none';
+    $('gList').style.display = gCur ? '' : 'none';
     $('gDelRow').style.display = gCur ? '' : 'none';
     document.body.classList.add('gsheet-open');
-    setTimeout(function(){ $('gName').focus(); }, 50);
+    if (!gCur) setTimeout(function(){ $('gName').focus(); }, 50);
   }
   function closeGrp(){
     document.body.classList.remove('gsheet-open');
@@ -816,6 +846,49 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
     var t = a[i]; a[i] = a[j]; a[j] = t;
     refresh();
     toast('Taşındı.');
+  }
+
+  /* ---- grubun urun listesi ---- */
+  var lCur = null;
+  function openList(gid){
+    lCur = gid;
+    var g = gid === '' ? {name:'Diğer'} : findBy(state.groups, gid);
+    if (!g) return;
+    $('lTitle').textContent = g.name + ' · Ürünler';
+    $('lAdd').style.display = gid === '' ? 'none' : '';
+    var box = $('lList');
+    box.innerHTML = '';
+    var list = state.items.filter(function(p){ return p.g === gid; });
+    $('lEmpty').style.display = list.length ? 'none' : '';
+    $('lEmpty').textContent = gid === '' ? 'Grupsuz ürün yok.' : 'Bu grupta ürün yok. Sağ üstteki + ile ekleyebilirsin.';
+    list.forEach(function(p){
+      var r = el('div', 'row lrow');
+      var nb = el('button', 'lname grow');
+      nb.type = 'button';
+      nb.textContent = p.sub ? p.name + ' · ' + p.sub : p.name;
+      nb.style.fontSize = '16px';
+      nb.addEventListener('click', function(){ pFromList = gid; closeList(true); openProd(p.id); });
+      var xb = el('button', 'lx');
+      xb.type = 'button';
+      xb.setAttribute('aria-label', p.name + ' ürününü gruptan çıkar');
+      xb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      xb.addEventListener('click', function(){
+        var old = p.g;
+        p.g = '';
+        refresh();
+        openList(gid);
+        toast('"' + p.name + '" Diğer bölümüne taşındı.', 'Geri al', function(){ p.g = old; refresh(); openList(gid); });
+      });
+      r.appendChild(nb);
+      r.appendChild(xb);
+      box.appendChild(r);
+    });
+    document.body.classList.remove('gsheet-open', 'psheet-open', 'sheet-open');
+    document.body.classList.add('lsheet-open');
+  }
+  function closeList(keep){
+    document.body.classList.remove('lsheet-open');
+    lCur = null;
   }
 
   /* ---- toast ---- */
@@ -832,7 +905,8 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   function hideToast(){ $('toast').classList.remove('show'); }
 
   function closeAny(){
-    if (document.body.classList.contains('gsheet-open')) closeGrp();
+    if (document.body.classList.contains('lsheet-open')) closeList();
+    else if (document.body.classList.contains('gsheet-open')) closeGrp();
     else if (document.body.classList.contains('psheet-open')) closeProd();
     else if (document.body.classList.contains('sheet-open')) closeSheet();
   }
@@ -843,6 +917,7 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   $('tpShortcut').addEventListener('click', function(){ setType('shortcut'); });
   $('tpUrl').addEventListener('click', function(){ setType('url'); });
   $('shClose').addEventListener('click', closeSheet);
+  $('shEdit').addEventListener('click', function(){ if (!cur) return; var id2 = cur.id; closeSheet(); openProd(id2); });
   $('sheetBg').addEventListener('click', closeAny);
   $('shTest').addEventListener('click', function(){ if (cur) launch(sheetCfg(), cur); });
   $('shSave').addEventListener('click', function(){
@@ -881,6 +956,9 @@ body.sheet-open #sheetBg,body.sheet-open #sheet,body.psheet-open #sheetBg,body.p
   });
   $('addGrp').addEventListener('click', function(){ openGrp(null); });
   $('gClose').addEventListener('click', closeGrp);
+  $('gList').addEventListener('click', function(){ if (!gCur) return; var id = gCur.id; closeGrp(); openList(id); });
+  $('lClose').addEventListener('click', function(){ closeList(); });
+  $('lAdd').addEventListener('click', function(){ var id = lCur; pFromList = id; closeList(true); openProd(null, id); });
   $('gUp').addEventListener('click', function(){ moveGrp(-1); });
   $('gDown').addEventListener('click', function(){ moveGrp(1); });
   $('gSave').addEventListener('click', function(){
