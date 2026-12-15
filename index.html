@@ -168,6 +168,7 @@ body.still .cl circle.cdot,body.still .ttwig::after,body.still .ttrunk::after{di
 .krs{margin-top:14px;justify-content:center;color:var(--accent);background:var(--card);border-radius:16px;border-top:0}
 @media (prefers-reduced-motion:reduce){.cl path{animation:none}.cl circle.cdot{display:none}.chub i{animation:none}.cev .oc,.kri .oc{animation:none}}
 .bkp{padding:16px}
+.cin{width:100%;box-sizing:border-box;min-height:46px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 12px;font-size:16px;margin-bottom:8px}
 /* renk cubugu */
 .hrow{display:flex;align-items:center;gap:14px}
 .hrow .sw{flex:none}
@@ -474,6 +475,16 @@ body.still .rst .rsh{animation:none}
       <button class="link" id="fillHints" type="button" style="margin-top:10px">Önerilen kısayol adlarını doldur</button>
       <p class="hint" id="fillInfo" style="margin-top:0"></p>
     </div>
+    <div class="lab">Bulut yedeği</div>
+    <div class="group bkp" id="cloudBox">
+      <p class="khint" style="margin:0 0 12px" id="cloudSt"></p>
+      <div id="cloudIn">
+        <input id="cEmail" type="email" autocomplete="username" placeholder="E-posta" autocapitalize="none" class="cin">
+        <input id="cPass" type="password" autocomplete="current-password" placeholder="Şifre" class="cin">
+        <div class="btns" style="margin-top:10px"><button class="btn pri" id="cLogin" type="button">Giriş yap</button></div>
+      </div>
+      <div id="cloudOut" hidden class="btns" style="margin-top:0"><button class="btn" id="cNow" type="button">Şimdi eşitle</button><button class="btn" id="cLogout" type="button">Çıkış yap</button></div>
+    </div>
   </section>
 </div>
 
@@ -690,7 +701,7 @@ body.still .rst .rsh{animation:none}
     return s;
   }
   var state = load();
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} if (window.syncMark) syncMark(); }
 
   function $(id){ return document.getElementById(id); }
   function svg(icon, size){
@@ -1977,11 +1988,138 @@ body.still .rst .rsh{animation:none}
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAny(); });
 
+
+  /* ---- bulut eşitleme (Firebase) ---- */
+  var FB_BASE = 'https://www.gstatic.com/firebasejs/12.17.1/';
+  var FB_CFG = {apiKey: 'BURAYA_apiKey', authDomain: '', projectId: '', storageBucket: '', messagingSenderId: '', appId: ''};
+  var FB_OK = FB_CFG.apiKey.indexOf('BURAYA_') !== 0;
+  var SYNC = {user: null, fb: null, timer: null, busy: false, msg: ''};
+  function hsh(t){ var h = 5381, i; for (i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
+  function sMeta(){ try { return JSON.parse(localStorage.getItem('home.sync') || '{}') || {}; } catch (e) { return {}; } }
+  function sMetaSave(m){ try { localStorage.setItem('home.sync', JSON.stringify(m)); } catch (e) {} }
+  function sParts(){
+    var sh = {groups: state.groups, items: state.items, links: state.links}, lk = {};
+    Object.keys(state).forEach(function(k){ if (!(k in sh)) lk[k] = state[k]; });
+    return {shared: JSON.stringify(sh), look: JSON.stringify(lk)};
+  }
+  function hasUserData(){
+    return Object.keys(state.links).length > 0 || JSON.stringify(state.items) !== JSON.stringify(cloneDefaults()) || JSON.stringify(state.groups) !== JSON.stringify(cloneGroups());
+  }
+  function fbLoad(){
+    if (window.__HOME_FB) return Promise.resolve(window.__HOME_FB);
+    if (!FB_OK) return Promise.reject({code: 'not-configured'});
+    if (SYNC.fb) return SYNC.fb;
+    SYNC.fb = Promise.all([import(FB_BASE + 'firebase-app.js'), import(FB_BASE + 'firebase-auth.js'), import(FB_BASE + 'firebase-firestore.js')]).then(function(m){
+      var app = m[0].initializeApp(FB_CFG);
+      return {A: m[1], F: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app)};
+    });
+    SYNC.fb.catch(function(){ SYNC.fb = null; });
+    return SYNC.fb;
+  }
+  function cloudErr(e){
+    var c = e && e.code || '';
+    if (c.indexOf('invalid-credential') >= 0 || c.indexOf('wrong-password') >= 0 || c.indexOf('user-not-found') >= 0 || c.indexOf('invalid-email') >= 0) return 'E-posta veya şifre yanlış.';
+    if (c.indexOf('permission-denied') >= 0) return 'Bulut izni yok. Firestore kurallarına homeSync bölümünü ekleyip yayınlamak gerekiyor.';
+    if (c.indexOf('network') >= 0 || c.indexOf('unavailable') >= 0) return 'Bağlantı yok, internet gelince tekrar denenecek.';
+    if (c.indexOf('too-many') >= 0) return 'Çok fazla deneme. Biraz bekleyip tekrar dene.';
+    if (c === 'not-configured') return 'Bulut yedeği henüz kurulmadı.';
+    return 'Bulut hatası: ' + (c || (e && e.message) || 'bilinmiyor');
+  }
+  function renderCloud(){
+    var st = $('cloudSt'); if (!st) return;
+    if (!FB_OK && !window.__HOME_FB) { $('cloudIn').hidden = true; $('cloudOut').hidden = true; st.textContent = 'Bulut yedeği henüz kurulmadı.'; return; }
+    var u = SYNC.user, m = sMeta();
+    $('cloudIn').hidden = !!u; $('cloudOut').hidden = !u;
+    if (u) {
+      var when = m.lastSync ? new Date(m.lastSync).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : '-';
+      st.textContent = 'Giriş yapıldı: ' + u.email + '. Ürünler, gruplar ve kısayollar otomatik eşitlenir. Son eşitleme: ' + when + '.' + (SYNC.msg ? ' ' + SYNC.msg : '');
+    } else {
+      st.textContent = 'Giriş yaparsan ürünlerin, gruplarının ve kısayollarının bulutta yedeği tutulur. İkonu silsen de yeni kurulumda giriş yapınca geri gelir. Tema ve renk gibi görünüm ayarları her telefonda ayrıdır.' + (SYNC.msg ? ' ' + SYNC.msg : '');
+    }
+  }
+  function applyCloud(d){
+    var cur = {};
+    try { cur = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    var sh = JSON.parse(d.shared.s), lk = d.look && d.look.s && !sMeta().syncedHash && !hasUserData() ? JSON.parse(d.look.s) : null;
+    Object.keys(sh).forEach(function(k){ cur[k] = sh[k]; });
+    if (lk) Object.keys(lk).forEach(function(k){ cur[k] = lk[k]; });
+    try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) { SYNC.msg = 'Kaydedilemedi.'; renderCloud(); return; }
+    var h = d.shared.hash || hsh(d.shared.s);
+    sMetaSave({sharedHash: h, syncedHash: h, syncedCloudTs: d.shared.ts, lastSync: Date.now()});
+    location.reload();
+  }
+  function cloudPush(){
+    var u = SYNC.user; if (!u || SYNC.busy) return Promise.resolve();
+    SYNC.busy = true;
+    return fbLoad().then(function(fb){
+      var ref = fb.F.doc(fb.db, 'homeSync', u.uid), P = sParts(), ts = Date.now();
+      return fb.F.getDoc(ref).then(function(old){
+        var o = old.exists() ? old.data() : null;
+        var d = {shared: {s: P.shared, ts: ts, hash: hsh(P.shared)}, look: {s: P.look, ts: ts}, updatedAt: ts};
+        if (o && o.shared && o.shared.s !== P.shared) d.prev = o.shared.s; else if (o && o.prev) d.prev = o.prev;
+        return fb.F.setDoc(ref, d).then(function(){
+          var m = sMeta(); m.sharedHash = m.syncedHash = d.shared.hash; m.syncedCloudTs = ts; m.lastSync = ts; sMetaSave(m); SYNC.msg = '';
+        });
+      });
+    }).catch(function(e){ SYNC.msg = cloudErr(e); }).then(function(){ SYNC.busy = false; renderCloud(); });
+  }
+  function cloudPull(){
+    var u = SYNC.user; if (!u) return Promise.resolve();
+    return fbLoad().then(function(fb){
+      return fb.F.getDoc(fb.F.doc(fb.db, 'homeSync', u.uid)).then(function(snap){
+        if (!snap.exists()) return cloudPush();
+        var d = snap.data(), m = sMeta(), P = sParts(), cur = hsh(P.shared);
+        if (!d.shared || !d.shared.s) return cloudPush();
+        if (!m.syncedHash) {
+          if (!hasUserData()) return applyCloud(d);
+          if (window.confirm('Bulutta kayıtlı ürün ve kısayollar var.\nTamam: bulutaki geri yüklensin.\nİptal: bu cihazdakiler buluta yazılsın.')) return applyCloud(d);
+          return cloudPush();
+        }
+        var localChanged = cur !== m.syncedHash, cloudNewer = d.shared.ts > (m.syncedCloudTs || 0) && (d.shared.hash || hsh(d.shared.s)) !== cur;
+        if (cloudNewer && !localChanged) return applyCloud(d);
+        if (cloudNewer && localChanged) {
+          if (window.confirm('Hem bu cihazda hem bulutta değişiklik var.\nTamam: bulutaki geri yüklensin.\nİptal: bu cihazdakiler buluta yazılsın.')) return applyCloud(d);
+          return cloudPush();
+        }
+        if (localChanged) return cloudPush();
+        var mm = sMeta(); mm.lastSync = Date.now(); sMetaSave(mm); SYNC.msg = '';
+      });
+    }).catch(function(e){ SYNC.msg = cloudErr(e); }).then(renderCloud);
+  }
+  window.syncMark = function(){
+    var m = sMeta(), cur = hsh(sParts().shared);
+    if (m.sharedHash !== cur) { m.sharedHash = cur; sMetaSave(m); }
+    if (SYNC.user) { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(cloudPush, 2500); }
+  };
+  function cloudStart(){
+    var m = sMeta();
+    if (!m.on && !window.__HOME_FB) { renderCloud(); return; }
+    fbLoad().then(function(fb){
+      fb.A.onAuthStateChanged(fb.auth, function(u){ SYNC.user = u || null; renderCloud(); if (u) cloudPull(); });
+    }).catch(function(e){ SYNC.msg = cloudErr(e); renderCloud(); });
+  }
+  $('cLogin').addEventListener('click', function(){
+    var em = $('cEmail').value.trim(), pw = $('cPass').value;
+    if (!em || !pw) { SYNC.msg = 'E-posta ve şifre gir.'; renderCloud(); return; }
+    SYNC.msg = 'Giriş yapılıyor...'; renderCloud();
+    fbLoad().then(function(fb){
+      var first = !SYNC.listening; SYNC.listening = true;
+      if (first) fb.A.onAuthStateChanged(fb.auth, function(u){ SYNC.user = u || null; renderCloud(); if (u) cloudPull(); });
+      return fb.A.signInWithEmailAndPassword(fb.auth, em, pw);
+    }).then(function(){ var m = sMeta(); m.on = true; sMetaSave(m); $('cPass').value = ''; SYNC.msg = ''; }).catch(function(e){ SYNC.msg = cloudErr(e); renderCloud(); });
+  });
+  $('cNow').addEventListener('click', function(){ SYNC.msg = 'Eşitleniyor...'; renderCloud(); cloudPull(); });
+  $('cLogout').addEventListener('click', function(){
+    fbLoad().then(function(fb){ return fb.A.signOut(fb.auth); }).then(function(){ var m = sMeta(); m.on = false; sMetaSave(m); SYNC.user = null; SYNC.msg = ''; renderCloud(); });
+  });
+
   /* ---- başlat ---- */
   try {
     $('date').textContent = new Date().toLocaleDateString('tr-TR', {weekday:'long', day:'numeric', month:'long'});
   } catch (e) {}
   applyTheme();
+  renderCloud();
+  cloudStart();
 
   (function(){
     var W=380, CX=190, CY=320, ns='http://www.w3.org/2000/svg';
