@@ -482,8 +482,11 @@ body.still .rst .rsh{animation:none}
         <input id="cEmail" type="email" autocomplete="username" placeholder="E-posta" autocapitalize="none" class="cin">
         <input id="cPass" type="password" autocomplete="current-password" placeholder="Şifre" class="cin">
         <div class="btns" style="margin-top:10px"><button class="btn pri" id="cLogin" type="button">Giriş yap</button></div>
+        <p class="khint" style="margin:12px 0 0;text-align:center"><a id="cForgot" href="#" style="color:var(--acc,#0a84ff);text-decoration:underline">Şifremi unuttum</a></p>
       </div>
       <div id="cloudOut" hidden class="btns" style="margin-top:0"><button class="btn" id="cNow" type="button">Şimdi eşitle</button><button class="btn" id="cLogout" type="button">Çıkış yap</button></div>
+      <div class="btns" id="cPw" style="margin-top:10px" hidden><button class="btn" id="cPwOpen" type="button">Parolayı değiştir</button></div>
+      <div id="cPwForm" hidden style="margin-top:12px"><input id="cOld" type="password" autocomplete="current-password" placeholder="Mevcut şifre" class="cin"><input id="cNew" type="password" autocomplete="new-password" placeholder="Yeni şifre (en az 6 karakter)" class="cin"><div class="btns" style="margin-top:10px"><button class="btn pri" id="cPwSave" type="button">Kaydet</button><button class="btn" id="cPwCancel" type="button">Vazgeç</button></div></div>
     </div>
   </section>
 </div>
@@ -2021,6 +2024,8 @@ body.still .rst .rsh{animation:none}
     if (c.indexOf('invalid-credential') >= 0 || c.indexOf('wrong-password') >= 0 || c.indexOf('user-not-found') >= 0 || c.indexOf('invalid-email') >= 0) return 'E-posta veya şifre yanlış.';
     if (c.indexOf('permission-denied') >= 0) return 'Bulut izni yok. Firestore kurallarına homeSync bölümünü ekleyip yayınlamak gerekiyor.';
     if (c.indexOf('network') >= 0 || c.indexOf('unavailable') >= 0) return 'Bağlantı yok, internet gelince tekrar denenecek.';
+    if (c.indexOf('weak-password') >= 0) return 'Yeni şifre çok zayıf (en az 6 karakter).';
+    if (c.indexOf('requires-recent') >= 0) return 'Güvenlik için çıkış yapıp tekrar giriş yap, sonra dene.';
     if (c.indexOf('too-many') >= 0) return 'Çok fazla deneme. Biraz bekleyip tekrar dene.';
     if (c === 'not-configured') return 'Bulut yedeği henüz kurulmadı.';
     return 'Bulut hatası: ' + (c || (e && e.message) || 'bilinmiyor');
@@ -2029,7 +2034,7 @@ body.still .rst .rsh{animation:none}
     var st = $('cloudSt'); if (!st) return;
     if (!FB_OK && !window.__HOME_FB) { $('cloudIn').hidden = true; $('cloudOut').hidden = true; st.textContent = 'Bulut yedeği henüz kurulmadı.'; return; }
     var u = SYNC.user, m = sMeta();
-    $('cloudIn').hidden = !!u; $('cloudOut').hidden = !u;
+    $('cloudIn').hidden = !!u; $('cloudOut').hidden = !u; if (!u) { $('cPw').hidden = true; $('cPwForm').hidden = true; } else if ($('cPwForm').hidden) $('cPw').hidden = false;
     if (u) {
       var when = m.lastSync ? new Date(m.lastSync).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) : '-';
       st.textContent = 'Giriş yapıldı: ' + u.email + '. Ürünler, gruplar ve kısayollar otomatik eşitlenir. Son eşitleme: ' + when + '.' + (SYNC.msg ? ' ' + SYNC.msg : '');
@@ -2111,6 +2116,29 @@ body.still .rst .rsh{animation:none}
   $('cNow').addEventListener('click', function(){ SYNC.msg = 'Eşitleniyor...'; renderCloud(); cloudPull(); });
   $('cLogout').addEventListener('click', function(){
     fbLoad().then(function(fb){ return fb.A.signOut(fb.auth); }).then(function(){ var m = sMeta(); m.on = false; sMetaSave(m); SYNC.user = null; SYNC.msg = ''; renderCloud(); });
+  });
+
+  $('cForgot').addEventListener('click', function(ev){
+    ev.preventDefault();
+    var em = $('cEmail').value.trim();
+    if (!em) { SYNC.msg = 'Önce e-postanı yaz, sonra "Şifremi unuttum"a bas.'; renderCloud(); return; }
+    SYNC.msg = 'Gönderiliyor...'; renderCloud();
+    fbLoad().then(function(fb){ return fb.A.sendPasswordResetEmail(fb.auth, em); })
+      .then(function(){ SYNC.msg = 'Sıfırlama bağlantısı ' + em + ' adresine gönderildi. Gelmezse gereksiz/spam klasörüne bak.'; renderCloud(); })
+      .catch(function(e){ var c = e && e.code || ''; SYNC.msg = c.indexOf('user-not-found') >= 0 ? 'Bu e-postayla kayıtlı hesap yok.' : cloudErr(e); renderCloud(); });
+  });
+  $('cPwOpen').addEventListener('click', function(){ $('cPw').hidden = true; $('cPwForm').hidden = false; $('cOld').value = ''; $('cNew').value = ''; $('cOld').focus(); });
+  $('cPwCancel').addEventListener('click', function(){ $('cPwForm').hidden = true; $('cPw').hidden = false; });
+  $('cPwSave').addEventListener('click', function(){
+    var o = $('cOld').value, n = $('cNew').value, u = SYNC.user;
+    if (!u) return;
+    if (!o || n.length < 6) { SYNC.msg = 'Mevcut şifreyi yaz, yeni şifre en az 6 karakter olsun.'; renderCloud(); return; }
+    SYNC.msg = 'Değiştiriliyor...'; renderCloud();
+    fbLoad().then(function(fb){
+      var cu = fb.auth.currentUser;
+      return fb.A.reauthenticateWithCredential(cu, fb.A.EmailAuthProvider.credential(u.email, o)).then(function(){ return fb.A.updatePassword(cu, n); });
+    }).then(function(){ $('cOld').value = ''; $('cNew').value = ''; $('cPwForm').hidden = true; SYNC.msg = 'Şifre değiştirildi.'; renderCloud(); })
+      .catch(function(e){ SYNC.msg = cloudErr(e); renderCloud(); });
   });
 
   /* ---- başlat ---- */
